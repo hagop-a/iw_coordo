@@ -1,0 +1,16 @@
+external_id,name,party,discipline,submitted_date,required_approval_date,approved_date,status,linked_activity_ids
+S-01,Structural steel L1-L3 shop drawings,Keystone Structural Engineers,structural,2026-09-20,2026-10-21,2026-10-20,approved,A1070
+S-03,Structural steel L4-L6 shop drawings,Keystone Structural Engineers,structural,2026-11-10,2026-11-30,2026-12-14,approved,A1080
+S-02,Curtain wall shop drawings,Linden Street Architects,architect,2026-11-15,2026-12-20,2026-12-15,approved,A1120
+S-04,Switchgear shop drawings,Brightline Electric,electrical,2026-07-01,2026-08-12,2026-08-10,approved,A1220
+S-05,Emergency generator submittal,Brightline Electric,electrical,2026-10-01,2026-11-15,2026-11-20,approved,A1250
+S-06,Air handling unit submittal,Northwind Mechanical,hvac,2026-08-01,2026-09-06,2026-09-06,approved,A1320
+S-07,Chiller submittal,Northwind Mechanical,hvac,2026-07-15,2026-08-17,2026-08-16,approved,A1330
+S-08,Cooling tower submittal,Northwind Mechanical,hvac,2026-09-01,2026-10-05,2026-10-01,approved,A1340
+S-09,Elevator shop drawings,Granite Peak General Contractors,gc,2026-07-01,2026-08-11,2026-08-10,approved,A1710
+S-10,Fire pump submittal,Sentinel Fire Protection,fire_protection,2026-09-01,2026-10-05,2026-10-01,approved,A1620
+S-11,Ductwork shop drawings,Northwind Mechanical,hvac,2026-11-15,2026-12-15,,in_review,A1300;A1310
+S-12,Sprinkler layout drawings,Sentinel Fire Protection,fire_protection,2026-12-10,2027-01-15,,in_review,A1600;A1610
+S-13,Building automation submittal,Meridian MEP Consultants,mep,2027-01-02,2027-02-20,,submitted,A1360
+S-14,Reflected ceiling plans,Linden Street Architects,architect,,2027-04-17,,not_submitted,A1830
+S-15,Millwork shop drawings,Linden Street Architects,architect,,2027-06-09,,not_submitted,A1860

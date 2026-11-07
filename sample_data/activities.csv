@@ -1,0 +1,64 @@
+external_id,name,party,discipline,planned_start,planned_finish,actual_start,actual_finish,status,activity_type,is_milestone
+A1000,Notice to proceed,Cedar Point Development (Owner),owner,2026-08-03,2026-08-03,2026-08-03,2026-08-03,complete,milestone,True
+A1010,Building permit issued,Cedar Point Development (Owner),owner,2026-08-03,2026-08-17,2026-08-03,2026-08-17,complete,approval,False
+A1020,Mobilize site,Granite Peak General Contractors,gc,2026-08-17,2026-08-24,2026-08-17,2026-08-24,complete,task,False
+A1030,Excavation and shoring,Granite Peak General Contractors,gc,2026-08-24,2026-09-21,2026-08-24,2026-09-21,complete,task,False
+A1040,Foundations,Granite Peak General Contractors,gc,2026-09-21,2026-10-26,2026-09-21,2026-10-26,complete,task,False
+A1050,Foundation inspection,Granite Peak General Contractors,gc,2026-10-24,2026-10-28,2026-10-24,2026-10-28,complete,inspection,False
+A1060,Foundations complete,Granite Peak General Contractors,gc,2026-10-28,2026-10-28,2026-10-28,2026-10-28,complete,milestone,True
+A1070,Structural steel erection L1-L3,Granite Peak General Contractors,gc,2026-10-28,2026-12-02,2026-10-28,2026-12-02,complete,task,False
+A1080,Structural steel erection L4-L6,Granite Peak General Contractors,gc,2026-12-02,2027-01-06,2026-12-02,,in_progress,task,False
+A1090,Top out,Granite Peak General Contractors,gc,2027-01-06,2027-01-06,,,not_started,milestone,True
+A1100,Metal deck and slabs L1-L3,Granite Peak General Contractors,gc,2026-12-02,2026-12-30,2026-12-02,2026-12-30,complete,task,False
+A1110,Metal deck and slabs L4-L6,Granite Peak General Contractors,gc,2027-01-06,2027-02-03,,,not_started,task,False
+A1120,Exterior framing and curtain wall,Granite Peak General Contractors,gc,2027-01-06,2027-03-03,,,not_started,task,False
+A1130,Roofing,Granite Peak General Contractors,gc,2027-01-06,2027-02-03,,,not_started,task,False
+A1140,Dry-in,Granite Peak General Contractors,gc,2027-03-03,2027-03-03,,,not_started,milestone,True
+A1150,Site utilities,Granite Peak General Contractors,gc,2026-08-24,2026-09-14,2026-08-24,2026-09-14,complete,task,False
+A1200,Underground plumbing,Clearwater Plumbing,plumbing,2026-09-21,2026-10-12,2026-09-21,2026-10-12,complete,task,False
+A1210,Main electrical room preparation,Brightline Electric,electrical,2027-02-03,2027-02-17,,,not_started,task,False
+A1220,Install main switchgear,Brightline Electric,electrical,2027-02-17,2027-03-10,,,not_started,install,False
+A1230,Switchgear inspection,Brightline Electric,electrical,2027-03-10,2027-03-13,,,not_started,inspection,False
+A1240,Permanent power energized,Brightline Electric,electrical,2027-03-13,2027-03-13,,,not_started,milestone,True
+A1250,Install emergency generator,Brightline Electric,electrical,2027-02-17,2027-03-03,,,not_started,install,False
+A1260,Generator load test,Brightline Electric,electrical,2027-03-13,2027-03-16,,,not_started,inspection,False
+A1300,Ductwork rough-in L1-L3,Northwind Mechanical,hvac,2026-12-30,2027-01-27,2026-12-30,,in_progress,task,False
+A1310,Ductwork rough-in L4-L6,Northwind Mechanical,hvac,2027-02-03,2027-03-03,,,not_started,task,False
+A1320,Install air handling units,Northwind Mechanical,hvac,2027-02-03,2027-02-24,,,not_started,install,False
+A1330,Install chillers,Northwind Mechanical,hvac,2027-02-03,2027-02-24,,,not_started,install,False
+A1340,Install cooling tower,Northwind Mechanical,hvac,2027-02-03,2027-02-13,,,not_started,install,False
+A1350,HVAC piping,Northwind Mechanical,hvac,2027-02-24,2027-03-31,,,not_started,task,False
+A1370,Install VAV boxes,Northwind Mechanical,hvac,2027-03-31,2027-04-14,,,not_started,install,False
+A1360,Building automation controls,Northwind Mechanical,hvac,2027-04-14,2027-05-12,,,not_started,install,False
+A1400,Plumbing rough-in L1-L3,Clearwater Plumbing,plumbing,2026-12-30,2027-01-27,2026-12-30,,in_progress,task,False
+A1410,Plumbing rough-in L4-L6,Clearwater Plumbing,plumbing,2027-02-03,2027-03-03,,,not_started,task,False
+A1420,Rough plumbing inspection,Clearwater Plumbing,plumbing,2027-03-03,2027-03-06,,,not_started,inspection,False
+A1500,Branch conduit rough-in L1-L3,Brightline Electric,electrical,2026-12-30,2027-01-27,2026-12-30,,in_progress,task,False
+A1510,Branch conduit rough-in L4-L6,Brightline Electric,electrical,2027-02-03,2027-03-03,,,not_started,task,False
+A1520,Install electrical panels,Brightline Electric,electrical,2027-03-03,2027-03-17,,,not_started,install,False
+A1530,Rough electrical inspection,Brightline Electric,electrical,2027-03-17,2027-03-20,,,not_started,inspection,False
+A1600,Sprinkler mains L1-L3,Sentinel Fire Protection,fire_protection,2027-01-27,2027-02-17,,,not_started,task,False
+A1605,Fire marshal plan approval,Sentinel Fire Protection,fire_protection,2027-01-06,2027-02-10,,,not_started,approval,False
+A1610,Sprinkler mains L4-L6,Sentinel Fire Protection,fire_protection,2027-03-03,2027-03-24,,,not_started,task,False
+A1620,Install fire pump,Sentinel Fire Protection,fire_protection,2027-02-03,2027-02-13,,,not_started,install,False
+A1630,Fire alarm rough-in,Sentinel Fire Protection,fire_protection,2027-03-03,2027-03-24,,,not_started,task,False
+A1640,Sprinkler hydrostatic test,Sentinel Fire Protection,fire_protection,2027-03-24,2027-03-27,,,not_started,inspection,False
+A1700,Elevator hoistway preparation,Granite Peak General Contractors,gc,2027-03-03,2027-03-17,,,not_started,task,False
+A1710,Install elevators,Granite Peak General Contractors,gc,2027-03-17,2027-04-28,,,not_started,install,False
+A1720,Elevator state inspection,Granite Peak General Contractors,gc,2027-04-28,2027-05-01,,,not_started,inspection,False
+A1800,Interior framing,Granite Peak General Contractors,gc,2027-02-03,2027-03-10,,,not_started,task,False
+A1810,Above-ceiling inspection,Granite Peak General Contractors,gc,2027-03-27,2027-03-30,,,not_started,inspection,False
+A1820,Drywall,Granite Peak General Contractors,gc,2027-03-10,2027-04-07,,,not_started,task,False
+A1830,Ceiling grid and close-up,Granite Peak General Contractors,gc,2027-04-07,2027-04-28,,,not_started,task,False
+A1840,Painting,Granite Peak General Contractors,gc,2027-04-28,2027-05-19,,,not_started,task,False
+A1850,Flooring,Granite Peak General Contractors,gc,2027-05-13,2027-06-09,,,not_started,task,False
+A1860,Millwork and doors,Granite Peak General Contractors,gc,2027-06-09,2027-06-30,,,not_started,task,False
+A1870,Exterior sitework and paving,Granite Peak General Contractors,gc,2027-03-03,2027-03-31,,,not_started,task,False
+A1880,Remove temporary power,Brightline Electric,electrical,2027-02-17,2027-02-24,,,not_started,task,False
+A1900,HVAC start-up and balancing,Northwind Mechanical,hvac,2027-05-12,2027-05-26,,,not_started,task,False
+A1910,Functional performance testing,Meridian MEP Consultants,mep,2027-05-26,2027-06-09,,,not_started,task,False
+A1920,Fire alarm acceptance test,Sentinel Fire Protection,fire_protection,2027-03-27,2027-03-30,,,not_started,inspection,False
+A1930,Final building inspection,Granite Peak General Contractors,gc,2027-06-30,2027-07-05,,,not_started,inspection,False
+A1940,Temporary certificate of occupancy,Cedar Point Development (Owner),owner,2027-07-05,2027-07-05,,,not_started,milestone,True
+A1950,Punch list,Granite Peak General Contractors,gc,2027-07-05,2027-07-26,,,not_started,task,False
+A1960,Substantial completion,Cedar Point Development (Owner),owner,2027-07-26,2027-07-26,,,not_started,milestone,True

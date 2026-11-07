@@ -1,0 +1,9 @@
+external_id,name,party,discipline,linked_submittal_id,lead_time_days,order_date,expected_delivery,required_on_site_date,install_activity_id,inspection_activity_id
+P-01,Main switchgear,Granite Peak Procurement,procurement,S-04,180,2026-07-15,2027-03-01,2027-02-10,A1220,A1230
+P-02,Emergency generator,Granite Peak Procurement,procurement,S-05,120,2026-11-22,2027-03-22,2027-02-10,A1250,A1260
+P-03,Air handling units,Granite Peak Procurement,procurement,S-06,150,2026-09-06,2027-02-03,2027-02-03,A1320,
+P-04,Chillers,Granite Peak Procurement,procurement,S-07,170,2026-08-16,2027-02-02,2027-02-03,A1330,
+P-05,Cooling tower,Granite Peak Procurement,procurement,S-08,100,,,2027-01-27,A1340,
+P-06,Elevators,Granite Peak Procurement,procurement,S-09,200,2026-08-20,2027-03-08,2027-03-01,A1710,A1720
+P-07,Fire pump,Granite Peak Procurement,procurement,S-10,90,2026-10-05,2027-01-20,2027-02-01,A1620,A1640
+P-08,Building automation controllers,Granite Peak Procurement,procurement,S-13,56,,2027-04-07,2027-04-07,A1360,

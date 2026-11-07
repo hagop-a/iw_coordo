@@ -1,0 +1,126 @@
+{
+  "project": "Cedar Point Office Building (fictional)",
+  "data_date": "2027-01-04",
+  "notes": "Written by hand from the seeded scenarios and hand-calculated dates. Do not regenerate from checker output. `records` lists the activities, submittals, and procurement items involved.",
+  "conflicts": [
+    {
+      "id": "flooring-before-paint-finishes",
+      "rule_id": "SEQ-01",
+      "records": ["A1840", "A1850"],
+      "expected_slip_days": 6,
+      "scenario": "FS: flooring is planned to start before painting finishes."
+    },
+    {
+      "id": "plumbing-ignores-ductwork-lag",
+      "rule_id": "SEQ-01",
+      "records": ["A1300", "A1400"],
+      "expected_slip_days": 7,
+      "scenario": "SS with a 7-day lag: plumbing and ductwork start on the same day."
+    },
+    {
+      "id": "plumbing-finishes-with-ductwork",
+      "rule_id": "SEQ-01",
+      "records": ["A1310", "A1410"],
+      "expected_slip_days": 3,
+      "scenario": "FF with a 3-day lag: both finish on the same day."
+    },
+    {
+      "id": "temporary-power-removed-early",
+      "rule_id": "SEQ-01",
+      "records": ["A1240", "A1880"],
+      "expected_slip_days": 17,
+      "scenario": "SF: temporary power is removed before permanent power is energized."
+    },
+    {
+      "id": "steel-started-before-approval",
+      "rule_id": "SEQ-02",
+      "records": ["S-03", "A1080"],
+      "expected_slip_days": 12,
+      "scenario": "Steel erection started before its shop drawings were approved."
+    },
+    {
+      "id": "ductwork-ahead-of-overdue-approval",
+      "rule_id": "SEQ-02",
+      "records": ["S-11", "A1300"],
+      "expected_slip_days": 5,
+      "scenario": "Ductwork is under way while its overdue submittal remains in review."
+    },
+    {
+      "id": "ceiling-before-reflected-plans",
+      "rule_id": "SEQ-02",
+      "records": ["S-14", "A1830"],
+      "expected_slip_days": 10,
+      "scenario": "Ceiling close-up starts before the plans are due for approval."
+    },
+    {
+      "id": "drywall-before-above-ceiling-inspection",
+      "rule_id": "SEQ-03",
+      "records": ["A1810", "A1820"],
+      "expected_slip_days": 20,
+      "scenario": "Drywall starts before the above-ceiling inspection finishes."
+    },
+    {
+      "id": "fire-pump-before-marshal-approval",
+      "rule_id": "SEQ-03",
+      "records": ["A1605", "A1620"],
+      "expected_slip_days": 7,
+      "scenario": "The fire pump install starts before the plans are approved."
+    },
+    {
+      "id": "hvac-logic-loop",
+      "rule_id": "SEQ-04",
+      "records": ["A1350", "A1360", "A1370"],
+      "expected_slip_days": null,
+      "scenario": "Piping, VAV boxes, and controls form a circular dependency."
+    },
+    {
+      "id": "generator-order-too-late",
+      "rule_id": "PROC-01",
+      "records": ["P-02"],
+      "expected_slip_days": 40,
+      "scenario": "A 120-day lead time from 2026-11-22 misses the on-site date."
+    },
+    {
+      "id": "cooling-tower-not-ordered",
+      "rule_id": "PROC-01",
+      "records": ["P-05"],
+      "expected_slip_days": 77,
+      "scenario": "Not yet ordered, so 100 days from the data date misses the on-site date."
+    },
+    {
+      "id": "elevators-order-too-late",
+      "rule_id": "PROC-01",
+      "records": ["P-06"],
+      "expected_slip_days": 7,
+      "scenario": "The order misses the on-site date but still arrives before installation."
+    },
+    {
+      "id": "generator-approval-too-late",
+      "rule_id": "PROC-02",
+      "records": ["S-05", "P-02"],
+      "expected_slip_days": 38,
+      "scenario": "The submittal was approved after the latest order date of 2026-10-13."
+    },
+    {
+      "id": "controllers-approval-too-late",
+      "rule_id": "PROC-02",
+      "records": ["S-13", "P-08"],
+      "expected_slip_days": 10,
+      "scenario": "The submittal is due after the latest order date of 2027-02-10."
+    },
+    {
+      "id": "switchgear-delivered-after-install",
+      "rule_id": "PROC-03",
+      "records": ["P-01", "A1220"],
+      "expected_slip_days": 12,
+      "scenario": "The vendor's delivery date falls after the switchgear install starts."
+    },
+    {
+      "id": "generator-delivered-after-install",
+      "rule_id": "PROC-03",
+      "records": ["P-02", "A1250"],
+      "expected_slip_days": 33,
+      "scenario": "The generator arrives after its installation is scheduled to start."
+    }
+  ]
+}
