@@ -7,7 +7,9 @@ Detection is deterministic Python. The LLM only explains conflicts that code alr
 
 ## Quick start
 
-Requires Docker Desktop.
+Requires Docker Desktop. If your terminal says `docker: command not found`, Docker Desktop
+installed its command in `~/.docker/bin`. Add `export PATH="$HOME/.docker/bin:$PATH"` to
+`~/.bash_profile` or `~/.zshrc`, then open a new terminal.
 
 ```bash
 cp .env.example .env    # add ANTHROPIC_API_KEY for live AI explanations
@@ -25,7 +27,7 @@ dependency, so they need no separate database.
 ```bash
 cd backend
 python3.12 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev,localdb]"
 .venv/bin/ruff check . && .venv/bin/pytest
 .venv/bin/python eval/run_eval.py
 ```

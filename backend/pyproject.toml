@@ -23,6 +23,10 @@ dev = [
   "pytest>=8,<10",
   "httpx>=0.27,<1",
   "ruff>=0.6,<1",
+]
+# Bundled Postgres for running tests without Docker. It has no Linux arm64 build, so the
+# containers leave it out and use the real database instead.
+localdb = [
   "pgserver>=0.1.4,<1",
 ]
 
