@@ -32,6 +32,36 @@ python3.12 -m venv .venv
 .venv/bin/python eval/run_eval.py
 ```
 
+## AI providers and the local fallback
+
+All LLM calls go through `backend/app/ai/llm_service.py`. Claude is tried first. If Claude is
+unreachable, overloaded, rate limited, failing on its side, or has no API key, a local model
+served by [Ollama](https://ollama.com) answers instead. Both answers pass the same schema
+validation and single corrective retry, and each result records the model that wrote it.
+
+Two cases never fall back: a malformed request, which is a bug to fix, and a safety refusal,
+which is not re-sent to a local model without safeguards.
+
+To set up the local fallback on a Mac:
+
+1. Install Ollama with the app from https://ollama.com/download or `brew install ollama`.
+   The `curl ... install.sh` script on the Ollama site is the Linux installer.
+2. Open the Ollama app, or run `ollama serve` in its own terminal.
+3. Download the model, about 3 GB: `ollama pull qwen3.5:4b`. To use a different model, pull
+   it and set `OLLAMA_MODEL` in `.env`.
+4. Check it, using either the local virtualenv or the running containers:
+
+   ```bash
+   cd backend && .venv/bin/python -m app.ai.check_llm --only ollama
+   docker compose exec api python -m app.ai.check_llm --only ollama
+   ```
+
+   Without `--only`, the command tests the full chain and reports which model answered.
+
+Ollama runs on the Mac rather than in Docker, so it can use the GPU. Containers reach it at
+`host.docker.internal:11434`. A small local model writes noticeably weaker explanations than
+Claude, so treat it as a stopgap. Set `LLM_FALLBACK_PROVIDERS=` (empty) to turn it off.
+
 ## Detection rules
 
 | Rule | Flags when |

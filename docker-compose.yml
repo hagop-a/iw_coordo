@@ -33,6 +33,9 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-coordo}:${POSTGRES_PASSWORD:-coordo}@db:5432/${POSTGRES_DB:-coordo}
       REDIS_URL: redis://redis:6379/0
       STORAGE_DIR: /data/storage
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - storage:/data/storage
     ports:
@@ -56,6 +59,8 @@ services:
       - path: .env
         required: false
     environment: *backend-env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - storage:/data/storage
     depends_on:
