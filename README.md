@@ -21,6 +21,21 @@ docker compose up --build
 - Web: http://localhost:3000
 - API docs: http://localhost:8000/docs
 
+## Demo
+
+The web app shows the sample project as the engine sees it: an overview dashboard, a schedule
+with a Gantt chart, float, and the critical path, the shop drawing review with the design and
+shop drawings side by side, the submittal register, the procurement log, and the issue list.
+
+Until the upload API exists, the app reads `frontend/src/data/demo.json` and the sheet images in
+`frontend/public/demo/`. `backend/scripts/export_demo.py` writes both by running the real parsers,
+checkers, and float calculation on `sample_data/`. Rerun it after changing sample data or rules.
+
+```bash
+cd backend && .venv/bin/python scripts/export_demo.py
+cd ../frontend && npm install && npm run dev    # http://localhost:3000
+```
+
 ## Running without Docker
 
 Backend tests run on Python 3.12, with Postgres and pgvector provided by the `pgserver` dev

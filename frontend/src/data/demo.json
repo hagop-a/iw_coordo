@@ -1,0 +1,3705 @@
+{
+ "project": {
+  "name": "Cedar Point Office Building",
+  "note": "Fictional sample project",
+  "data_date": "2027-01-04",
+  "start": "2026-08-03",
+  "finish": "2027-07-26"
+ },
+ "rules": {
+  "SEQ-01": "Relationship type and lag between two activities not respected",
+  "SEQ-02": "Activity starts before its linked submittal is approved",
+  "SEQ-03": "Work starts before the inspection or approval gate it depends on",
+  "SEQ-04": "Activities form a circular dependency",
+  "PROC-01": "Order date plus lead time is later than the required on-site date",
+  "PROC-02": "Submittal approved after the latest date the item can be ordered",
+  "PROC-03": "Expected delivery is later than the install activity's start",
+  "STL-01": "Shop drawing details a different steel section than the design",
+  "STL-02": "Design member missing from the shop drawings",
+  "STL-03": "Shop drawing member not on the design drawings",
+  "STL-04": "Top of steel differs from the design",
+  "STL-05": "Camber differs from the design"
+ },
+ "activities": [
+  {
+   "id": "A1000",
+   "name": "Notice to proceed",
+   "party": "Cedar Point Development (Owner)",
+   "discipline": "owner",
+   "type": "milestone",
+   "status": "complete",
+   "milestone": true,
+   "start": "2026-08-03",
+   "finish": "2026-08-03",
+   "planned_start": "2026-08-03",
+   "planned_finish": "2026-08-03",
+   "actual_start": "2026-08-03",
+   "actual_finish": "2026-08-03",
+   "duration": 0,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1010",
+   "name": "Building permit issued",
+   "party": "Cedar Point Development (Owner)",
+   "discipline": "owner",
+   "type": "approval",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-08-03",
+   "finish": "2026-08-17",
+   "planned_start": "2026-08-03",
+   "planned_finish": "2026-08-17",
+   "actual_start": "2026-08-03",
+   "actual_finish": "2026-08-17",
+   "duration": 14,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1020",
+   "name": "Mobilize site",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-08-17",
+   "finish": "2026-08-24",
+   "planned_start": "2026-08-17",
+   "planned_finish": "2026-08-24",
+   "actual_start": "2026-08-17",
+   "actual_finish": "2026-08-24",
+   "duration": 7,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1030",
+   "name": "Excavation and shoring",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-08-24",
+   "finish": "2026-09-21",
+   "planned_start": "2026-08-24",
+   "planned_finish": "2026-09-21",
+   "actual_start": "2026-08-24",
+   "actual_finish": "2026-09-21",
+   "duration": 28,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1040",
+   "name": "Foundations",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-09-21",
+   "finish": "2026-10-26",
+   "planned_start": "2026-09-21",
+   "planned_finish": "2026-10-26",
+   "actual_start": "2026-09-21",
+   "actual_finish": "2026-10-26",
+   "duration": 35,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1050",
+   "name": "Foundation inspection",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "inspection",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-10-24",
+   "finish": "2026-10-28",
+   "planned_start": "2026-10-24",
+   "planned_finish": "2026-10-28",
+   "actual_start": "2026-10-24",
+   "actual_finish": "2026-10-28",
+   "duration": 4,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1060",
+   "name": "Foundations complete",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "milestone",
+   "status": "complete",
+   "milestone": true,
+   "start": "2026-10-28",
+   "finish": "2026-10-28",
+   "planned_start": "2026-10-28",
+   "planned_finish": "2026-10-28",
+   "actual_start": "2026-10-28",
+   "actual_finish": "2026-10-28",
+   "duration": 0,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1070",
+   "name": "Structural steel erection L1-L3",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-10-28",
+   "finish": "2026-12-02",
+   "planned_start": "2026-10-28",
+   "planned_finish": "2026-12-02",
+   "actual_start": "2026-10-28",
+   "actual_finish": "2026-12-02",
+   "duration": 35,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1080",
+   "name": "Structural steel erection L4-L6",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "in_progress",
+   "milestone": false,
+   "start": "2026-12-02",
+   "finish": "2027-01-06",
+   "planned_start": "2026-12-02",
+   "planned_finish": "2027-01-06",
+   "actual_start": "2026-12-02",
+   "actual_finish": null,
+   "duration": 35,
+   "total_float": -6,
+   "late_finish": "2026-12-31",
+   "critical": true
+  },
+  {
+   "id": "A1090",
+   "name": "Top out",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "milestone",
+   "status": "not_started",
+   "milestone": true,
+   "start": "2027-01-06",
+   "finish": "2027-01-06",
+   "planned_start": "2027-01-06",
+   "planned_finish": "2027-01-06",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 0,
+   "total_float": -6,
+   "late_finish": "2026-12-31",
+   "critical": true
+  },
+  {
+   "id": "A1100",
+   "name": "Metal deck and slabs L1-L3",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-12-02",
+   "finish": "2026-12-30",
+   "planned_start": "2026-12-02",
+   "planned_finish": "2026-12-30",
+   "actual_start": "2026-12-02",
+   "actual_finish": "2026-12-30",
+   "duration": 28,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1110",
+   "name": "Metal deck and slabs L4-L6",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-01-06",
+   "finish": "2027-02-03",
+   "planned_start": "2027-01-06",
+   "planned_finish": "2027-02-03",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 81,
+   "late_finish": "2027-04-25",
+   "critical": false
+  },
+  {
+   "id": "A1120",
+   "name": "Exterior framing and curtain wall",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-01-06",
+   "finish": "2027-03-03",
+   "planned_start": "2027-01-06",
+   "planned_finish": "2027-03-03",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 56,
+   "total_float": 60,
+   "late_finish": "2027-05-02",
+   "critical": false
+  },
+  {
+   "id": "A1130",
+   "name": "Roofing",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-01-06",
+   "finish": "2027-02-03",
+   "planned_start": "2027-01-06",
+   "planned_finish": "2027-02-03",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": -6,
+   "late_finish": "2027-01-28",
+   "critical": true
+  },
+  {
+   "id": "A1140",
+   "name": "Dry-in",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "milestone",
+   "status": "not_started",
+   "milestone": true,
+   "start": "2027-03-03",
+   "finish": "2027-03-03",
+   "planned_start": "2027-03-03",
+   "planned_finish": "2027-03-03",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 0,
+   "total_float": 60,
+   "late_finish": "2027-05-02",
+   "critical": false
+  },
+  {
+   "id": "A1150",
+   "name": "Site utilities",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-08-24",
+   "finish": "2026-09-14",
+   "planned_start": "2026-08-24",
+   "planned_finish": "2026-09-14",
+   "actual_start": "2026-08-24",
+   "actual_finish": "2026-09-14",
+   "duration": 21,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1200",
+   "name": "Underground plumbing",
+   "party": "Clearwater Plumbing",
+   "discipline": "plumbing",
+   "type": "task",
+   "status": "complete",
+   "milestone": false,
+   "start": "2026-09-21",
+   "finish": "2026-10-12",
+   "planned_start": "2026-09-21",
+   "planned_finish": "2026-10-12",
+   "actual_start": "2026-09-21",
+   "actual_finish": "2026-10-12",
+   "duration": 21,
+   "total_float": null,
+   "late_finish": null,
+   "critical": false
+  },
+  {
+   "id": "A1210",
+   "name": "Main electrical room preparation",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-02-17",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-02-17",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 14,
+   "total_float": 81,
+   "late_finish": "2027-05-09",
+   "critical": false
+  },
+  {
+   "id": "A1220",
+   "name": "Install main switchgear",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-17",
+   "finish": "2027-03-10",
+   "planned_start": "2027-02-17",
+   "planned_finish": "2027-03-10",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": 81,
+   "late_finish": "2027-05-30",
+   "critical": false
+  },
+  {
+   "id": "A1230",
+   "name": "Switchgear inspection",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-10",
+   "finish": "2027-03-13",
+   "planned_start": "2027-03-10",
+   "planned_finish": "2027-03-13",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 3,
+   "total_float": 81,
+   "late_finish": "2027-06-02",
+   "critical": false
+  },
+  {
+   "id": "A1240",
+   "name": "Permanent power energized",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "milestone",
+   "status": "not_started",
+   "milestone": true,
+   "start": "2027-03-13",
+   "finish": "2027-03-13",
+   "planned_start": "2027-03-13",
+   "planned_finish": "2027-03-13",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 0,
+   "total_float": 81,
+   "late_finish": "2027-06-02",
+   "critical": false
+  },
+  {
+   "id": "A1250",
+   "name": "Install emergency generator",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-17",
+   "finish": "2027-03-03",
+   "planned_start": "2027-02-17",
+   "planned_finish": "2027-03-03",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 14,
+   "total_float": 116,
+   "late_finish": "2027-06-27",
+   "critical": false
+  },
+  {
+   "id": "A1260",
+   "name": "Generator load test",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-13",
+   "finish": "2027-03-16",
+   "planned_start": "2027-03-13",
+   "planned_finish": "2027-03-16",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 3,
+   "total_float": 106,
+   "late_finish": "2027-06-30",
+   "critical": false
+  },
+  {
+   "id": "A1300",
+   "name": "Ductwork rough-in L1-L3",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "task",
+   "status": "in_progress",
+   "milestone": false,
+   "start": "2026-12-30",
+   "finish": "2027-01-27",
+   "planned_start": "2026-12-30",
+   "planned_finish": "2027-01-27",
+   "actual_start": "2026-12-30",
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 99,
+   "late_finish": "2027-05-06",
+   "critical": false
+  },
+  {
+   "id": "A1310",
+   "name": "Ductwork rough-in L4-L6",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-03-03",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-03-03",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 92,
+   "late_finish": "2027-06-03",
+   "critical": false
+  },
+  {
+   "id": "A1320",
+   "name": "Install air handling units",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-02-24",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-02-24",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": 117,
+   "late_finish": "2027-06-21",
+   "critical": false
+  },
+  {
+   "id": "A1330",
+   "name": "Install chillers",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-02-24",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-02-24",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": 152,
+   "late_finish": "2027-07-26",
+   "critical": false
+  },
+  {
+   "id": "A1340",
+   "name": "Install cooling tower",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-02-13",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-02-13",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 10,
+   "total_float": 163,
+   "late_finish": "2027-07-26",
+   "critical": false
+  },
+  {
+   "id": "A1350",
+   "name": "HVAC piping",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-24",
+   "finish": "2027-03-31",
+   "planned_start": "2027-02-24",
+   "planned_finish": "2027-03-31",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 35,
+   "total_float": 117,
+   "late_finish": "2027-07-26",
+   "critical": false
+  },
+  {
+   "id": "A1370",
+   "name": "Install VAV boxes",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-31",
+   "finish": "2027-04-14",
+   "planned_start": "2027-03-31",
+   "planned_finish": "2027-04-14",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 14,
+   "total_float": 103,
+   "late_finish": "2027-07-26",
+   "critical": false
+  },
+  {
+   "id": "A1360",
+   "name": "Building automation controls",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-04-14",
+   "finish": "2027-05-12",
+   "planned_start": "2027-04-14",
+   "planned_finish": "2027-05-12",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 21,
+   "late_finish": "2027-06-02",
+   "critical": false
+  },
+  {
+   "id": "A1400",
+   "name": "Plumbing rough-in L1-L3",
+   "party": "Clearwater Plumbing",
+   "discipline": "plumbing",
+   "type": "task",
+   "status": "in_progress",
+   "milestone": false,
+   "start": "2026-12-30",
+   "finish": "2027-01-27",
+   "planned_start": "2026-12-30",
+   "planned_finish": "2027-01-27",
+   "actual_start": "2026-12-30",
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 146,
+   "late_finish": "2027-06-22",
+   "critical": false
+  },
+  {
+   "id": "A1410",
+   "name": "Plumbing rough-in L4-L6",
+   "party": "Clearwater Plumbing",
+   "discipline": "plumbing",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-03-03",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-03-03",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 139,
+   "late_finish": "2027-07-20",
+   "critical": false
+  },
+  {
+   "id": "A1420",
+   "name": "Rough plumbing inspection",
+   "party": "Clearwater Plumbing",
+   "discipline": "plumbing",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-03",
+   "finish": "2027-03-06",
+   "planned_start": "2027-03-03",
+   "planned_finish": "2027-03-06",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 3,
+   "total_float": 139,
+   "late_finish": "2027-07-23",
+   "critical": false
+  },
+  {
+   "id": "A1500",
+   "name": "Branch conduit rough-in L1-L3",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "task",
+   "status": "in_progress",
+   "milestone": false,
+   "start": "2026-12-30",
+   "finish": "2027-01-27",
+   "planned_start": "2026-12-30",
+   "planned_finish": "2027-01-27",
+   "actual_start": "2026-12-30",
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 95,
+   "late_finish": "2027-05-02",
+   "critical": false
+  },
+  {
+   "id": "A1510",
+   "name": "Branch conduit rough-in L4-L6",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-03-03",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-03-03",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 95,
+   "late_finish": "2027-06-06",
+   "critical": false
+  },
+  {
+   "id": "A1520",
+   "name": "Install electrical panels",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-03",
+   "finish": "2027-03-17",
+   "planned_start": "2027-03-03",
+   "planned_finish": "2027-03-17",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 14,
+   "total_float": 125,
+   "late_finish": "2027-07-20",
+   "critical": false
+  },
+  {
+   "id": "A1530",
+   "name": "Rough electrical inspection",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-17",
+   "finish": "2027-03-20",
+   "planned_start": "2027-03-17",
+   "planned_finish": "2027-03-20",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 3,
+   "total_float": 125,
+   "late_finish": "2027-07-23",
+   "critical": false
+  },
+  {
+   "id": "A1600",
+   "name": "Sprinkler mains L1-L3",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-01-27",
+   "finish": "2027-02-17",
+   "planned_start": "2027-01-27",
+   "planned_finish": "2027-02-17",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": 106,
+   "late_finish": "2027-06-03",
+   "critical": false
+  },
+  {
+   "id": "A1605",
+   "name": "Fire marshal plan approval",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "type": "approval",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-01-06",
+   "finish": "2027-02-10",
+   "planned_start": "2027-01-06",
+   "planned_finish": "2027-02-10",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 35,
+   "total_float": 166,
+   "late_finish": "2027-07-26",
+   "critical": false
+  },
+  {
+   "id": "A1610",
+   "name": "Sprinkler mains L4-L6",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-03",
+   "finish": "2027-03-24",
+   "planned_start": "2027-03-03",
+   "planned_finish": "2027-03-24",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": 92,
+   "late_finish": "2027-06-24",
+   "critical": false
+  },
+  {
+   "id": "A1620",
+   "name": "Install fire pump",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-02-13",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-02-13",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 10,
+   "total_float": 131,
+   "late_finish": "2027-06-24",
+   "critical": false
+  },
+  {
+   "id": "A1630",
+   "name": "Fire alarm rough-in",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-03",
+   "finish": "2027-03-24",
+   "planned_start": "2027-03-03",
+   "planned_finish": "2027-03-24",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": 95,
+   "late_finish": "2027-06-27",
+   "critical": false
+  },
+  {
+   "id": "A1640",
+   "name": "Sprinkler hydrostatic test",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-24",
+   "finish": "2027-03-27",
+   "planned_start": "2027-03-24",
+   "planned_finish": "2027-03-27",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 3,
+   "total_float": 92,
+   "late_finish": "2027-06-27",
+   "critical": false
+  },
+  {
+   "id": "A1700",
+   "name": "Elevator hoistway preparation",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-03",
+   "finish": "2027-03-17",
+   "planned_start": "2027-03-03",
+   "planned_finish": "2027-03-17",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 14,
+   "total_float": 60,
+   "late_finish": "2027-05-16",
+   "critical": false
+  },
+  {
+   "id": "A1710",
+   "name": "Install elevators",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "install",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-17",
+   "finish": "2027-04-28",
+   "planned_start": "2027-03-17",
+   "planned_finish": "2027-04-28",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 42,
+   "total_float": 60,
+   "late_finish": "2027-06-27",
+   "critical": false
+  },
+  {
+   "id": "A1720",
+   "name": "Elevator state inspection",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-04-28",
+   "finish": "2027-05-01",
+   "planned_start": "2027-04-28",
+   "planned_finish": "2027-05-01",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 3,
+   "total_float": 60,
+   "late_finish": "2027-06-30",
+   "critical": false
+  },
+  {
+   "id": "A1800",
+   "name": "Interior framing",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-03",
+   "finish": "2027-03-10",
+   "planned_start": "2027-02-03",
+   "planned_finish": "2027-03-10",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 35,
+   "total_float": -6,
+   "late_finish": "2027-03-04",
+   "critical": true
+  },
+  {
+   "id": "A1810",
+   "name": "Above-ceiling inspection",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-27",
+   "finish": "2027-03-30",
+   "planned_start": "2027-03-27",
+   "planned_finish": "2027-03-30",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 3,
+   "total_float": 118,
+   "late_finish": "2027-07-26",
+   "critical": false
+  },
+  {
+   "id": "A1820",
+   "name": "Drywall",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-10",
+   "finish": "2027-04-07",
+   "planned_start": "2027-03-10",
+   "planned_finish": "2027-04-07",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": -6,
+   "late_finish": "2027-04-01",
+   "critical": true
+  },
+  {
+   "id": "A1830",
+   "name": "Ceiling grid and close-up",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-04-07",
+   "finish": "2027-04-28",
+   "planned_start": "2027-04-07",
+   "planned_finish": "2027-04-28",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": -6,
+   "late_finish": "2027-04-22",
+   "critical": true
+  },
+  {
+   "id": "A1840",
+   "name": "Painting",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-04-28",
+   "finish": "2027-05-19",
+   "planned_start": "2027-04-28",
+   "planned_finish": "2027-05-19",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": -6,
+   "late_finish": "2027-05-13",
+   "critical": true
+  },
+  {
+   "id": "A1850",
+   "name": "Flooring",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-05-13",
+   "finish": "2027-06-09",
+   "planned_start": "2027-05-13",
+   "planned_finish": "2027-06-09",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 27,
+   "total_float": 0,
+   "late_finish": "2027-06-09",
+   "critical": true
+  },
+  {
+   "id": "A1860",
+   "name": "Millwork and doors",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-06-09",
+   "finish": "2027-06-30",
+   "planned_start": "2027-06-09",
+   "planned_finish": "2027-06-30",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": 0,
+   "late_finish": "2027-06-30",
+   "critical": true
+  },
+  {
+   "id": "A1870",
+   "name": "Exterior sitework and paving",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-03",
+   "finish": "2027-03-31",
+   "planned_start": "2027-03-03",
+   "planned_finish": "2027-03-31",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 28,
+   "total_float": 117,
+   "late_finish": "2027-07-26",
+   "critical": false
+  },
+  {
+   "id": "A1880",
+   "name": "Remove temporary power",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-02-17",
+   "finish": "2027-02-24",
+   "planned_start": "2027-02-17",
+   "planned_finish": "2027-02-24",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 7,
+   "total_float": 152,
+   "late_finish": "2027-07-26",
+   "critical": false
+  },
+  {
+   "id": "A1900",
+   "name": "HVAC start-up and balancing",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-05-12",
+   "finish": "2027-05-26",
+   "planned_start": "2027-05-12",
+   "planned_finish": "2027-05-26",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 14,
+   "total_float": 21,
+   "late_finish": "2027-06-16",
+   "critical": false
+  },
+  {
+   "id": "A1910",
+   "name": "Functional performance testing",
+   "party": "Meridian MEP Consultants",
+   "discipline": "mep",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-05-26",
+   "finish": "2027-06-09",
+   "planned_start": "2027-05-26",
+   "planned_finish": "2027-06-09",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 14,
+   "total_float": 21,
+   "late_finish": "2027-06-30",
+   "critical": false
+  },
+  {
+   "id": "A1920",
+   "name": "Fire alarm acceptance test",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-03-27",
+   "finish": "2027-03-30",
+   "planned_start": "2027-03-27",
+   "planned_finish": "2027-03-30",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 3,
+   "total_float": 92,
+   "late_finish": "2027-06-30",
+   "critical": false
+  },
+  {
+   "id": "A1930",
+   "name": "Final building inspection",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "inspection",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-06-30",
+   "finish": "2027-07-05",
+   "planned_start": "2027-06-30",
+   "planned_finish": "2027-07-05",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 5,
+   "total_float": 0,
+   "late_finish": "2027-07-05",
+   "critical": true
+  },
+  {
+   "id": "A1940",
+   "name": "Temporary certificate of occupancy",
+   "party": "Cedar Point Development (Owner)",
+   "discipline": "owner",
+   "type": "milestone",
+   "status": "not_started",
+   "milestone": true,
+   "start": "2027-07-05",
+   "finish": "2027-07-05",
+   "planned_start": "2027-07-05",
+   "planned_finish": "2027-07-05",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 0,
+   "total_float": 0,
+   "late_finish": "2027-07-05",
+   "critical": true
+  },
+  {
+   "id": "A1950",
+   "name": "Punch list",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "type": "task",
+   "status": "not_started",
+   "milestone": false,
+   "start": "2027-07-05",
+   "finish": "2027-07-26",
+   "planned_start": "2027-07-05",
+   "planned_finish": "2027-07-26",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 21,
+   "total_float": 0,
+   "late_finish": "2027-07-26",
+   "critical": true
+  },
+  {
+   "id": "A1960",
+   "name": "Substantial completion",
+   "party": "Cedar Point Development (Owner)",
+   "discipline": "owner",
+   "type": "milestone",
+   "status": "not_started",
+   "milestone": true,
+   "start": "2027-07-26",
+   "finish": "2027-07-26",
+   "planned_start": "2027-07-26",
+   "planned_finish": "2027-07-26",
+   "actual_start": null,
+   "actual_finish": null,
+   "duration": 0,
+   "total_float": 0,
+   "late_finish": "2027-07-26",
+   "critical": true
+  }
+ ],
+ "dependencies": [
+  {
+   "predecessor": "A1000",
+   "successor": "A1010",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1010",
+   "successor": "A1020",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1020",
+   "successor": "A1030",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1030",
+   "successor": "A1040",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1040",
+   "successor": "A1050",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1050",
+   "successor": "A1060",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1060",
+   "successor": "A1070",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1070",
+   "successor": "A1080",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1080",
+   "successor": "A1090",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1070",
+   "successor": "A1100",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1080",
+   "successor": "A1110",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1100",
+   "successor": "A1110",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1090",
+   "successor": "A1120",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1090",
+   "successor": "A1130",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1120",
+   "successor": "A1140",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1130",
+   "successor": "A1140",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1020",
+   "successor": "A1150",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1030",
+   "successor": "A1200",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1110",
+   "successor": "A1210",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1210",
+   "successor": "A1220",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1220",
+   "successor": "A1230",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1230",
+   "successor": "A1240",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1210",
+   "successor": "A1250",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1250",
+   "successor": "A1260",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1240",
+   "successor": "A1260",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1100",
+   "successor": "A1300",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1300",
+   "successor": "A1310",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1110",
+   "successor": "A1310",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1130",
+   "successor": "A1320",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1130",
+   "successor": "A1330",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1130",
+   "successor": "A1340",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1320",
+   "successor": "A1350",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1350",
+   "successor": "A1370",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1370",
+   "successor": "A1360",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1100",
+   "successor": "A1400",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1400",
+   "successor": "A1410",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1110",
+   "successor": "A1410",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1410",
+   "successor": "A1420",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1100",
+   "successor": "A1500",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1500",
+   "successor": "A1510",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1110",
+   "successor": "A1510",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1510",
+   "successor": "A1520",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1520",
+   "successor": "A1530",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1300",
+   "successor": "A1600",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1090",
+   "successor": "A1605",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1600",
+   "successor": "A1610",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1310",
+   "successor": "A1610",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1130",
+   "successor": "A1620",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1510",
+   "successor": "A1630",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1610",
+   "successor": "A1640",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1620",
+   "successor": "A1640",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1140",
+   "successor": "A1700",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1700",
+   "successor": "A1710",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1710",
+   "successor": "A1720",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1240",
+   "successor": "A1720",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1130",
+   "successor": "A1800",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1420",
+   "successor": "A1810",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1530",
+   "successor": "A1810",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1640",
+   "successor": "A1810",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1310",
+   "successor": "A1810",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1800",
+   "successor": "A1820",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1820",
+   "successor": "A1830",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1830",
+   "successor": "A1840",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1840",
+   "successor": "A1850",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1850",
+   "successor": "A1860",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1120",
+   "successor": "A1870",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1210",
+   "successor": "A1880",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1360",
+   "successor": "A1900",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1240",
+   "successor": "A1900",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1900",
+   "successor": "A1910",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1630",
+   "successor": "A1920",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1640",
+   "successor": "A1920",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1240",
+   "successor": "A1920",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1860",
+   "successor": "A1930",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1910",
+   "successor": "A1930",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1920",
+   "successor": "A1930",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1720",
+   "successor": "A1930",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1260",
+   "successor": "A1930",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1930",
+   "successor": "A1940",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1940",
+   "successor": "A1950",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1950",
+   "successor": "A1960",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1300",
+   "successor": "A1400",
+   "type": "SS",
+   "lag": 7
+  },
+  {
+   "predecessor": "A1310",
+   "successor": "A1410",
+   "type": "FF",
+   "lag": 3
+  },
+  {
+   "predecessor": "A1240",
+   "successor": "A1880",
+   "type": "SF",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1360",
+   "successor": "A1350",
+   "type": "FS",
+   "lag": 0
+  },
+  {
+   "predecessor": "A1500",
+   "successor": "A1510",
+   "type": "SS",
+   "lag": 35
+  }
+ ],
+ "gates": [
+  {
+   "gated": "A1820",
+   "gate": "A1810"
+  },
+  {
+   "gated": "A1620",
+   "gate": "A1605"
+  },
+  {
+   "gated": "A1240",
+   "gate": "A1230"
+  },
+  {
+   "gated": "A1830",
+   "gate": "A1530"
+  }
+ ],
+ "submittals": [
+  {
+   "id": "S-01",
+   "name": "Structural steel L1-L3 shop drawings",
+   "party": "Keystone Structural Engineers",
+   "discipline": "structural",
+   "submitted": "2026-09-20",
+   "required": "2026-10-21",
+   "approved": "2026-10-20",
+   "status": "approved",
+   "activities": [
+    "A1070"
+   ]
+  },
+  {
+   "id": "S-03",
+   "name": "Structural steel L4-L6 shop drawings",
+   "party": "Keystone Structural Engineers",
+   "discipline": "structural",
+   "submitted": "2026-11-10",
+   "required": "2026-11-30",
+   "approved": "2026-12-14",
+   "status": "approved",
+   "activities": [
+    "A1080"
+   ]
+  },
+  {
+   "id": "S-02",
+   "name": "Curtain wall shop drawings",
+   "party": "Linden Street Architects",
+   "discipline": "architect",
+   "submitted": "2026-11-15",
+   "required": "2026-12-20",
+   "approved": "2026-12-15",
+   "status": "approved",
+   "activities": [
+    "A1120"
+   ]
+  },
+  {
+   "id": "S-04",
+   "name": "Switchgear shop drawings",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "submitted": "2026-07-01",
+   "required": "2026-08-12",
+   "approved": "2026-08-10",
+   "status": "approved",
+   "activities": [
+    "A1220"
+   ]
+  },
+  {
+   "id": "S-05",
+   "name": "Emergency generator submittal",
+   "party": "Brightline Electric",
+   "discipline": "electrical",
+   "submitted": "2026-10-01",
+   "required": "2026-11-15",
+   "approved": "2026-11-20",
+   "status": "approved",
+   "activities": [
+    "A1250"
+   ]
+  },
+  {
+   "id": "S-06",
+   "name": "Air handling unit submittal",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "submitted": "2026-08-01",
+   "required": "2026-09-06",
+   "approved": "2026-09-06",
+   "status": "approved",
+   "activities": [
+    "A1320"
+   ]
+  },
+  {
+   "id": "S-07",
+   "name": "Chiller submittal",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "submitted": "2026-07-15",
+   "required": "2026-08-17",
+   "approved": "2026-08-16",
+   "status": "approved",
+   "activities": [
+    "A1330"
+   ]
+  },
+  {
+   "id": "S-08",
+   "name": "Cooling tower submittal",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "submitted": "2026-09-01",
+   "required": "2026-10-05",
+   "approved": "2026-10-01",
+   "status": "approved",
+   "activities": [
+    "A1340"
+   ]
+  },
+  {
+   "id": "S-09",
+   "name": "Elevator shop drawings",
+   "party": "Granite Peak General Contractors",
+   "discipline": "gc",
+   "submitted": "2026-07-01",
+   "required": "2026-08-11",
+   "approved": "2026-08-10",
+   "status": "approved",
+   "activities": [
+    "A1710"
+   ]
+  },
+  {
+   "id": "S-10",
+   "name": "Fire pump submittal",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "submitted": "2026-09-01",
+   "required": "2026-10-05",
+   "approved": "2026-10-01",
+   "status": "approved",
+   "activities": [
+    "A1620"
+   ]
+  },
+  {
+   "id": "S-11",
+   "name": "Ductwork shop drawings",
+   "party": "Northwind Mechanical",
+   "discipline": "hvac",
+   "submitted": "2026-11-15",
+   "required": "2026-12-15",
+   "approved": null,
+   "status": "in_review",
+   "activities": [
+    "A1300",
+    "A1310"
+   ]
+  },
+  {
+   "id": "S-12",
+   "name": "Sprinkler layout drawings",
+   "party": "Sentinel Fire Protection",
+   "discipline": "fire_protection",
+   "submitted": "2026-12-10",
+   "required": "2027-01-15",
+   "approved": null,
+   "status": "in_review",
+   "activities": [
+    "A1600",
+    "A1610"
+   ]
+  },
+  {
+   "id": "S-13",
+   "name": "Building automation submittal",
+   "party": "Meridian MEP Consultants",
+   "discipline": "mep",
+   "submitted": "2027-01-02",
+   "required": "2027-02-20",
+   "approved": null,
+   "status": "submitted",
+   "activities": [
+    "A1360"
+   ]
+  },
+  {
+   "id": "S-14",
+   "name": "Reflected ceiling plans",
+   "party": "Linden Street Architects",
+   "discipline": "architect",
+   "submitted": null,
+   "required": "2027-04-17",
+   "approved": null,
+   "status": "not_submitted",
+   "activities": [
+    "A1830"
+   ]
+  },
+  {
+   "id": "S-15",
+   "name": "Millwork shop drawings",
+   "party": "Linden Street Architects",
+   "discipline": "architect",
+   "submitted": null,
+   "required": "2027-06-09",
+   "approved": null,
+   "status": "not_submitted",
+   "activities": [
+    "A1860"
+   ]
+  }
+ ],
+ "procurement": [
+  {
+   "id": "P-01",
+   "name": "Main switchgear",
+   "party": "Granite Peak Procurement",
+   "submittal": "S-04",
+   "lead_time_days": 180,
+   "ordered": "2026-07-15",
+   "delivery": "2027-03-01",
+   "required_on_site": "2027-02-10",
+   "install_activity": "A1220",
+   "inspection_activity": "A1230"
+  },
+  {
+   "id": "P-02",
+   "name": "Emergency generator",
+   "party": "Granite Peak Procurement",
+   "submittal": "S-05",
+   "lead_time_days": 120,
+   "ordered": "2026-11-22",
+   "delivery": "2027-03-22",
+   "required_on_site": "2027-02-10",
+   "install_activity": "A1250",
+   "inspection_activity": "A1260"
+  },
+  {
+   "id": "P-03",
+   "name": "Air handling units",
+   "party": "Granite Peak Procurement",
+   "submittal": "S-06",
+   "lead_time_days": 150,
+   "ordered": "2026-09-06",
+   "delivery": "2027-02-03",
+   "required_on_site": "2027-02-03",
+   "install_activity": "A1320",
+   "inspection_activity": null
+  },
+  {
+   "id": "P-04",
+   "name": "Chillers",
+   "party": "Granite Peak Procurement",
+   "submittal": "S-07",
+   "lead_time_days": 170,
+   "ordered": "2026-08-16",
+   "delivery": "2027-02-02",
+   "required_on_site": "2027-02-03",
+   "install_activity": "A1330",
+   "inspection_activity": null
+  },
+  {
+   "id": "P-05",
+   "name": "Cooling tower",
+   "party": "Granite Peak Procurement",
+   "submittal": "S-08",
+   "lead_time_days": 100,
+   "ordered": null,
+   "delivery": null,
+   "required_on_site": "2027-01-27",
+   "install_activity": "A1340",
+   "inspection_activity": null
+  },
+  {
+   "id": "P-06",
+   "name": "Elevators",
+   "party": "Granite Peak Procurement",
+   "submittal": "S-09",
+   "lead_time_days": 200,
+   "ordered": "2026-08-20",
+   "delivery": "2027-03-08",
+   "required_on_site": "2027-03-01",
+   "install_activity": "A1710",
+   "inspection_activity": "A1720"
+  },
+  {
+   "id": "P-07",
+   "name": "Fire pump",
+   "party": "Granite Peak Procurement",
+   "submittal": "S-10",
+   "lead_time_days": 90,
+   "ordered": "2026-10-05",
+   "delivery": "2027-01-20",
+   "required_on_site": "2027-02-01",
+   "install_activity": "A1620",
+   "inspection_activity": "A1640"
+  },
+  {
+   "id": "P-08",
+   "name": "Building automation controllers",
+   "party": "Granite Peak Procurement",
+   "submittal": "S-13",
+   "lead_time_days": 56,
+   "ordered": null,
+   "delivery": "2027-04-07",
+   "required_on_site": "2027-04-07",
+   "install_activity": "A1360",
+   "inspection_activity": null
+  }
+ ],
+ "sheets": [
+  {
+   "sheet": "S-104",
+   "document": "structural_framing_plans_S-104_to_S-106.pdf",
+   "page": 1,
+   "role": "design",
+   "level": "4",
+   "submittal_id": null,
+   "member_count": 43,
+   "image": "/demo/sheets/S-104.png",
+   "width": 2592.0,
+   "height": 1728.0
+  },
+  {
+   "sheet": "S-105",
+   "document": "structural_framing_plans_S-104_to_S-106.pdf",
+   "page": 2,
+   "role": "design",
+   "level": "5",
+   "submittal_id": null,
+   "member_count": 43,
+   "image": "/demo/sheets/S-105.png",
+   "width": 2592.0,
+   "height": 1728.0
+  },
+  {
+   "sheet": "S-106",
+   "document": "structural_framing_plans_S-104_to_S-106.pdf",
+   "page": 3,
+   "role": "design",
+   "level": "6",
+   "submittal_id": null,
+   "member_count": 43,
+   "image": "/demo/sheets/S-106.png",
+   "width": 2592.0,
+   "height": 1728.0
+  },
+  {
+   "sheet": "E-4",
+   "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+   "page": 1,
+   "role": "shop",
+   "level": "4",
+   "submittal_id": "S-03",
+   "member_count": 43,
+   "image": "/demo/sheets/E-4.png",
+   "width": 2592.0,
+   "height": 1728.0
+  },
+  {
+   "sheet": "E-5",
+   "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+   "page": 2,
+   "role": "shop",
+   "level": "5",
+   "submittal_id": "S-03",
+   "member_count": 43,
+   "image": "/demo/sheets/E-5.png",
+   "width": 2592.0,
+   "height": 1728.0
+  },
+  {
+   "sheet": "E-6",
+   "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+   "page": 3,
+   "role": "shop",
+   "level": "6",
+   "submittal_id": "S-03",
+   "member_count": 43,
+   "image": "/demo/sheets/E-6.png",
+   "width": 2592.0,
+   "height": 1728.0
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "c48f7e86c8b9",
+   "rule_id": "PROC-01",
+   "rule": "Order date plus lead time is later than the required on-site date",
+   "type": "procurement",
+   "severity": "critical",
+   "title": "'Emergency generator' arrives 40 days after its required on-site date",
+   "facts": {
+    "order_date": "2026-11-22",
+    "order_date_used": "2026-11-22",
+    "lead_time_days": 120,
+    "projected_arrival": "2027-03-22",
+    "required_on_site_date": "2027-02-10",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "procurement_item",
+     "external_id": "P-02",
+     "source_ref": "procurement.csv:row 3",
+     "name": "Emergency generator"
+    }
+   ],
+   "slip_days": 40,
+   "latest_feasible_date": "2026-10-13",
+   "blocking_action": "Place the order for 'Emergency generator' by 2026-10-13. That date is already past as of the 2027-01-04 data date.",
+   "parties": [
+    "Granite Peak Procurement"
+   ],
+   "activity_ids": [
+    "A1250",
+    "A1260"
+   ],
+   "downstream_ids": [
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "d21e8ae2457d",
+   "rule_id": "PROC-01",
+   "rule": "Order date plus lead time is later than the required on-site date",
+   "type": "procurement",
+   "severity": "medium",
+   "title": "'Elevators' arrives 7 days after its required on-site date",
+   "facts": {
+    "order_date": "2026-08-20",
+    "order_date_used": "2026-08-20",
+    "lead_time_days": 200,
+    "projected_arrival": "2027-03-08",
+    "required_on_site_date": "2027-03-01",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "procurement_item",
+     "external_id": "P-06",
+     "source_ref": "procurement.csv:row 7",
+     "name": "Elevators"
+    }
+   ],
+   "slip_days": 7,
+   "latest_feasible_date": "2026-08-13",
+   "blocking_action": "Place the order for 'Elevators' by 2026-08-13. That date is already past as of the 2027-01-04 data date.",
+   "parties": [
+    "Granite Peak Procurement"
+   ],
+   "activity_ids": [
+    "A1710",
+    "A1720"
+   ],
+   "downstream_ids": [
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "dc5da0daec36",
+   "rule_id": "PROC-01",
+   "rule": "Order date plus lead time is later than the required on-site date",
+   "type": "procurement",
+   "severity": "critical",
+   "title": "'Cooling tower' arrives 77 days after its required on-site date",
+   "facts": {
+    "order_date": null,
+    "order_date_used": "2027-01-04",
+    "lead_time_days": 100,
+    "projected_arrival": "2027-04-14",
+    "required_on_site_date": "2027-01-27",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "procurement_item",
+     "external_id": "P-05",
+     "source_ref": "procurement.csv:row 6",
+     "name": "Cooling tower"
+    }
+   ],
+   "slip_days": 77,
+   "latest_feasible_date": "2026-10-19",
+   "blocking_action": "Place the order for 'Cooling tower' by 2026-10-19. That date is already past as of the 2027-01-04 data date.",
+   "parties": [
+    "Granite Peak Procurement"
+   ],
+   "activity_ids": [
+    "A1340"
+   ],
+   "downstream_ids": []
+  },
+  {
+   "id": "523f7320bf94",
+   "rule_id": "PROC-02",
+   "rule": "Submittal approved after the latest date the item can be ordered",
+   "type": "procurement",
+   "severity": "critical",
+   "title": "Submittal 'Emergency generator submittal' is approved 38 days after 'Emergency generator' must be ordered",
+   "facts": {
+    "submittal_status": "approved",
+    "required_approval_date": "2026-11-15",
+    "approved_date": "2026-11-20",
+    "effective_approval_date": "2026-11-20",
+    "lead_time_days": 120,
+    "required_on_site_date": "2027-02-10",
+    "latest_order_date": "2026-10-13",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "submittal",
+     "external_id": "S-05",
+     "source_ref": "submittals.csv:row 6",
+     "name": "Emergency generator submittal"
+    },
+    {
+     "kind": "procurement_item",
+     "external_id": "P-02",
+     "source_ref": "procurement.csv:row 3",
+     "name": "Emergency generator"
+    }
+   ],
+   "slip_days": 38,
+   "latest_feasible_date": "2026-10-13",
+   "blocking_action": "Get submittal 'Emergency generator submittal' approved by 2026-10-13. That date is already past as of the 2027-01-04 data date.",
+   "parties": [
+    "Brightline Electric",
+    "Granite Peak Procurement"
+   ],
+   "activity_ids": [
+    "A1250",
+    "A1260"
+   ],
+   "downstream_ids": [
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "a15f710069ed",
+   "rule_id": "PROC-02",
+   "rule": "Submittal approved after the latest date the item can be ordered",
+   "type": "procurement",
+   "severity": "medium",
+   "title": "Submittal 'Building automation submittal' is approved 10 days after 'Building automation controllers' must be ordered",
+   "facts": {
+    "submittal_status": "submitted",
+    "required_approval_date": "2027-02-20",
+    "approved_date": null,
+    "effective_approval_date": "2027-02-20",
+    "lead_time_days": 56,
+    "required_on_site_date": "2027-04-07",
+    "latest_order_date": "2027-02-10",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "submittal",
+     "external_id": "S-13",
+     "source_ref": "submittals.csv:row 14",
+     "name": "Building automation submittal"
+    },
+    {
+     "kind": "procurement_item",
+     "external_id": "P-08",
+     "source_ref": "procurement.csv:row 9",
+     "name": "Building automation controllers"
+    }
+   ],
+   "slip_days": 10,
+   "latest_feasible_date": "2027-02-10",
+   "blocking_action": "Get submittal 'Building automation submittal' approved by 2027-02-10.",
+   "parties": [
+    "Meridian MEP Consultants",
+    "Granite Peak Procurement"
+   ],
+   "activity_ids": [
+    "A1360"
+   ],
+   "downstream_ids": [
+    "A1350",
+    "A1370",
+    "A1900",
+    "A1910",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "c048c953ed2f",
+   "rule_id": "PROC-03",
+   "rule": "Expected delivery is later than the install activity's start",
+   "type": "procurement",
+   "severity": "medium",
+   "title": "'Main switchgear' is delivered 12 days after 'Install main switchgear' starts",
+   "facts": {
+    "expected_delivery": "2027-03-01",
+    "delivery_date_used": "2027-03-01",
+    "install_start": "2027-02-17",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "procurement_item",
+     "external_id": "P-01",
+     "source_ref": "procurement.csv:row 2",
+     "name": "Main switchgear"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1220",
+     "source_ref": "activities.csv:row 20",
+     "name": "Install main switchgear"
+    }
+   ],
+   "slip_days": 12,
+   "latest_feasible_date": "2027-02-17",
+   "blocking_action": "Secure delivery of 'Main switchgear' by 2027-02-17. Otherwise move 'Install main switchgear' to 2027-03-01 or later.",
+   "parties": [
+    "Granite Peak Procurement",
+    "Brightline Electric"
+   ],
+   "activity_ids": [
+    "A1220",
+    "A1230"
+   ],
+   "downstream_ids": [
+    "A1880",
+    "A1240",
+    "A1260",
+    "A1920",
+    "A1720",
+    "A1900",
+    "A1910",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "ce7cb920bdef",
+   "rule_id": "PROC-03",
+   "rule": "Expected delivery is later than the install activity's start",
+   "type": "procurement",
+   "severity": "critical",
+   "title": "'Emergency generator' is delivered 33 days after 'Install emergency generator' starts",
+   "facts": {
+    "expected_delivery": "2027-03-22",
+    "delivery_date_used": "2027-03-22",
+    "install_start": "2027-02-17",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "procurement_item",
+     "external_id": "P-02",
+     "source_ref": "procurement.csv:row 3",
+     "name": "Emergency generator"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1250",
+     "source_ref": "activities.csv:row 23",
+     "name": "Install emergency generator"
+    }
+   ],
+   "slip_days": 33,
+   "latest_feasible_date": "2027-02-17",
+   "blocking_action": "Secure delivery of 'Emergency generator' by 2027-02-17. Otherwise move 'Install emergency generator' to 2027-03-22 or later.",
+   "parties": [
+    "Granite Peak Procurement",
+    "Brightline Electric"
+   ],
+   "activity_ids": [
+    "A1250",
+    "A1260"
+   ],
+   "downstream_ids": [
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "78963bd63f31",
+   "rule_id": "SEQ-01",
+   "rule": "Relationship type and lag between two activities not respected",
+   "type": "sequence",
+   "severity": "medium",
+   "title": "'Flooring' is scheduled 6 days ahead of 'Painting' (FS)",
+   "facts": {
+    "relationship": "FS",
+    "lag_days": 0,
+    "predecessor_finish": "2027-05-19",
+    "successor_start": "2027-05-13",
+    "earliest_compliant_date": "2027-05-19",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "activity",
+     "external_id": "A1840",
+     "source_ref": "activities.csv:row 53",
+     "name": "Painting"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1850",
+     "source_ref": "activities.csv:row 54",
+     "name": "Flooring"
+    },
+    {
+     "kind": "dependency",
+     "external_id": "A1840->A1850:FS",
+     "source_ref": "dependencies.csv:row 65",
+     "name": ""
+    }
+   ],
+   "slip_days": 6,
+   "latest_feasible_date": "2027-05-13",
+   "blocking_action": "Bring the finish of 'Painting' forward, to be done by 2027-05-13. Otherwise move the start of 'Flooring' to 2027-05-19 or later.",
+   "parties": [
+    "Granite Peak General Contractors"
+   ],
+   "activity_ids": [
+    "A1840",
+    "A1850"
+   ],
+   "downstream_ids": [
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "b67578257de7",
+   "rule_id": "SEQ-01",
+   "rule": "Relationship type and lag between two activities not respected",
+   "type": "sequence",
+   "severity": "low",
+   "title": "'Plumbing rough-in L4-L6' is scheduled 3 days ahead of 'Ductwork rough-in L4-L6' (FF)",
+   "facts": {
+    "relationship": "FF",
+    "lag_days": 3,
+    "predecessor_finish": "2027-03-03",
+    "successor_finish": "2027-03-03",
+    "earliest_compliant_date": "2027-03-06",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "activity",
+     "external_id": "A1310",
+     "source_ref": "activities.csv:row 26",
+     "name": "Ductwork rough-in L4-L6"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1410",
+     "source_ref": "activities.csv:row 34",
+     "name": "Plumbing rough-in L4-L6"
+    },
+    {
+     "kind": "dependency",
+     "external_id": "A1310->A1410:FF",
+     "source_ref": "dependencies.csv:row 84",
+     "name": ""
+    }
+   ],
+   "slip_days": 3,
+   "latest_feasible_date": "2027-02-28",
+   "blocking_action": "Bring the finish of 'Ductwork rough-in L4-L6' forward, to be done by 2027-02-28. Otherwise move the finish of 'Plumbing rough-in L4-L6' to 2027-03-06 or later.",
+   "parties": [
+    "Northwind Mechanical",
+    "Clearwater Plumbing"
+   ],
+   "activity_ids": [
+    "A1310",
+    "A1410"
+   ],
+   "downstream_ids": [
+    "A1420",
+    "A1610",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "cc36bba6514f",
+   "rule_id": "SEQ-01",
+   "rule": "Relationship type and lag between two activities not respected",
+   "type": "sequence",
+   "severity": "high",
+   "title": "'Remove temporary power' is scheduled 17 days ahead of 'Permanent power energized' (SF)",
+   "facts": {
+    "relationship": "SF",
+    "lag_days": 0,
+    "predecessor_start": "2027-03-13",
+    "successor_finish": "2027-02-24",
+    "earliest_compliant_date": "2027-03-13",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "activity",
+     "external_id": "A1240",
+     "source_ref": "activities.csv:row 22",
+     "name": "Permanent power energized"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1880",
+     "source_ref": "activities.csv:row 57",
+     "name": "Remove temporary power"
+    },
+    {
+     "kind": "dependency",
+     "external_id": "A1240->A1880:SF",
+     "source_ref": "dependencies.csv:row 85",
+     "name": ""
+    }
+   ],
+   "slip_days": 17,
+   "latest_feasible_date": "2027-02-24",
+   "blocking_action": "Bring the start of 'Permanent power energized' forward, to be done by 2027-02-24. Otherwise move the finish of 'Remove temporary power' to 2027-03-13 or later.",
+   "parties": [
+    "Brightline Electric"
+   ],
+   "activity_ids": [
+    "A1240",
+    "A1880"
+   ],
+   "downstream_ids": [
+    "A1260",
+    "A1920",
+    "A1720",
+    "A1900",
+    "A1910",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "d3bf7db7aa12",
+   "rule_id": "SEQ-01",
+   "rule": "Relationship type and lag between two activities not respected",
+   "type": "sequence",
+   "severity": "medium",
+   "title": "'Plumbing rough-in L1-L3' is scheduled 7 days ahead of 'Ductwork rough-in L1-L3' (SS)",
+   "facts": {
+    "relationship": "SS",
+    "lag_days": 7,
+    "predecessor_start": "2026-12-30",
+    "successor_start": "2026-12-30",
+    "earliest_compliant_date": "2027-01-06",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "activity",
+     "external_id": "A1300",
+     "source_ref": "activities.csv:row 25",
+     "name": "Ductwork rough-in L1-L3"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1400",
+     "source_ref": "activities.csv:row 33",
+     "name": "Plumbing rough-in L1-L3"
+    },
+    {
+     "kind": "dependency",
+     "external_id": "A1300->A1400:SS",
+     "source_ref": "dependencies.csv:row 83",
+     "name": ""
+    }
+   ],
+   "slip_days": 7,
+   "latest_feasible_date": "2026-12-23",
+   "blocking_action": "Bring the start of 'Ductwork rough-in L1-L3' forward, to be done by 2026-12-23. That date is already past as of the 2027-01-04 data date. Otherwise move the start of 'Plumbing rough-in L1-L3' to 2027-01-06 or later.",
+   "parties": [
+    "Northwind Mechanical",
+    "Clearwater Plumbing"
+   ],
+   "activity_ids": [
+    "A1300",
+    "A1400"
+   ],
+   "downstream_ids": [
+    "A1600",
+    "A1310",
+    "A1410",
+    "A1420",
+    "A1610",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "011e19439c2f",
+   "rule_id": "SEQ-02",
+   "rule": "Activity starts before its linked submittal is approved",
+   "type": "sequence",
+   "severity": "medium",
+   "title": "'Ceiling grid and close-up' starts 10 days before submittal 'Reflected ceiling plans' is due for approval",
+   "facts": {
+    "submittal_status": "not_submitted",
+    "required_approval_date": "2027-04-17",
+    "approved_date": null,
+    "effective_approval_date": "2027-04-17",
+    "activity_start": "2027-04-07",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "submittal",
+     "external_id": "S-14",
+     "source_ref": "submittals.csv:row 15",
+     "name": "Reflected ceiling plans"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1830",
+     "source_ref": "activities.csv:row 52",
+     "name": "Ceiling grid and close-up"
+    }
+   ],
+   "slip_days": 10,
+   "latest_feasible_date": "2027-04-07",
+   "blocking_action": "Get submittal 'Reflected ceiling plans' approved by 2027-04-07.",
+   "parties": [
+    "Linden Street Architects",
+    "Granite Peak General Contractors"
+   ],
+   "activity_ids": [
+    "A1830"
+   ],
+   "downstream_ids": [
+    "A1840",
+    "A1850",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "a3bd1e2060c0",
+   "rule_id": "SEQ-02",
+   "rule": "Activity starts before its linked submittal is approved",
+   "type": "sequence",
+   "severity": "medium",
+   "title": "'Structural steel erection L4-L6' starts 12 days before submittal 'Structural steel L4-L6 shop drawings' is approved",
+   "facts": {
+    "submittal_status": "approved",
+    "required_approval_date": "2026-11-30",
+    "approved_date": "2026-12-14",
+    "effective_approval_date": "2026-12-14",
+    "activity_start": "2026-12-02",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "submittal",
+     "external_id": "S-03",
+     "source_ref": "submittals.csv:row 3",
+     "name": "Structural steel L4-L6 shop drawings"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1080",
+     "source_ref": "activities.csv:row 10",
+     "name": "Structural steel erection L4-L6"
+    }
+   ],
+   "slip_days": 12,
+   "latest_feasible_date": "2026-12-02",
+   "blocking_action": "Get submittal 'Structural steel L4-L6 shop drawings' approved by 2026-12-02. That date is already past as of the 2027-01-04 data date.",
+   "parties": [
+    "Keystone Structural Engineers",
+    "Granite Peak General Contractors"
+   ],
+   "activity_ids": [
+    "A1080"
+   ],
+   "downstream_ids": [
+    "A1090",
+    "A1110",
+    "A1120",
+    "A1130",
+    "A1605",
+    "A1210",
+    "A1310",
+    "A1320",
+    "A1330",
+    "A1340",
+    "A1410",
+    "A1510",
+    "A1620",
+    "A1800",
+    "A1220",
+    "A1250",
+    "A1880",
+    "A1350",
+    "A1140",
+    "A1420",
+    "A1520",
+    "A1610",
+    "A1630",
+    "A1700",
+    "A1870",
+    "A1230",
+    "A1820",
+    "A1240",
+    "A1260",
+    "A1530",
+    "A1710",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1370",
+    "A1830",
+    "A1360",
+    "A1720",
+    "A1840",
+    "A1900",
+    "A1850",
+    "A1910",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "b696a53ec0a3",
+   "rule_id": "SEQ-02",
+   "rule": "Activity starts before its linked submittal is approved",
+   "type": "sequence",
+   "severity": "medium",
+   "title": "'Ductwork rough-in L1-L3' starts 5 days before submittal 'Ductwork shop drawings' is due for approval",
+   "facts": {
+    "submittal_status": "in_review",
+    "required_approval_date": "2026-12-15",
+    "approved_date": null,
+    "effective_approval_date": "2027-01-04",
+    "activity_start": "2026-12-30",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "submittal",
+     "external_id": "S-11",
+     "source_ref": "submittals.csv:row 12",
+     "name": "Ductwork shop drawings"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1300",
+     "source_ref": "activities.csv:row 25",
+     "name": "Ductwork rough-in L1-L3"
+    }
+   ],
+   "slip_days": 5,
+   "latest_feasible_date": "2026-12-30",
+   "blocking_action": "Get submittal 'Ductwork shop drawings' approved by 2026-12-30. That date is already past as of the 2027-01-04 data date.",
+   "parties": [
+    "Northwind Mechanical"
+   ],
+   "activity_ids": [
+    "A1300",
+    "A1310"
+   ],
+   "downstream_ids": [
+    "A1400",
+    "A1600",
+    "A1410",
+    "A1420",
+    "A1610",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "bd9e5bbb22ec",
+   "rule_id": "SEQ-03",
+   "rule": "Work starts before the inspection or approval gate it depends on",
+   "type": "sequence",
+   "severity": "medium",
+   "title": "'Install fire pump' starts 7 days before gate 'Fire marshal plan approval' finishes",
+   "facts": {
+    "gate_finish": "2027-02-10",
+    "gated_activity_start": "2027-02-03",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "activity",
+     "external_id": "A1605",
+     "source_ref": "activities.csv:row 41",
+     "name": "Fire marshal plan approval"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1620",
+     "source_ref": "activities.csv:row 43",
+     "name": "Install fire pump"
+    },
+    {
+     "kind": "gate",
+     "external_id": "A1605->A1620",
+     "source_ref": "gates.csv:row 3",
+     "name": ""
+    }
+   ],
+   "slip_days": 7,
+   "latest_feasible_date": "2027-02-03",
+   "blocking_action": "Complete 'Fire marshal plan approval' by 2027-02-03.",
+   "parties": [
+    "Sentinel Fire Protection"
+   ],
+   "activity_ids": [
+    "A1605",
+    "A1620"
+   ],
+   "downstream_ids": [
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "dee33ab33085",
+   "rule_id": "SEQ-03",
+   "rule": "Work starts before the inspection or approval gate it depends on",
+   "type": "sequence",
+   "severity": "high",
+   "title": "'Drywall' starts 20 days before gate 'Above-ceiling inspection' finishes",
+   "facts": {
+    "gate_finish": "2027-03-30",
+    "gated_activity_start": "2027-03-10",
+    "data_date": "2027-01-04"
+   },
+   "sources": [
+    {
+     "kind": "activity",
+     "external_id": "A1810",
+     "source_ref": "activities.csv:row 50",
+     "name": "Above-ceiling inspection"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1820",
+     "source_ref": "activities.csv:row 51",
+     "name": "Drywall"
+    },
+    {
+     "kind": "gate",
+     "external_id": "A1810->A1820",
+     "source_ref": "gates.csv:row 2",
+     "name": ""
+    }
+   ],
+   "slip_days": 20,
+   "latest_feasible_date": "2027-03-10",
+   "blocking_action": "Complete 'Above-ceiling inspection' by 2027-03-10.",
+   "parties": [
+    "Granite Peak General Contractors"
+   ],
+   "activity_ids": [
+    "A1810",
+    "A1820"
+   ],
+   "downstream_ids": [
+    "A1830",
+    "A1840",
+    "A1850",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "75d527ea3268",
+   "rule_id": "SEQ-04",
+   "rule": "Activities form a circular dependency",
+   "type": "sequence",
+   "severity": "critical",
+   "title": "Circular dependency among A1350, A1360, A1370",
+   "facts": {
+    "members": [
+     "A1350",
+     "A1360",
+     "A1370"
+    ],
+    "links": [
+     "A1350->A1370 (FS)",
+     "A1370->A1360 (FS)",
+     "A1360->A1350 (FS)"
+    ]
+   },
+   "sources": [
+    {
+     "kind": "activity",
+     "external_id": "A1350",
+     "source_ref": "activities.csv:row 30",
+     "name": "HVAC piping"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1360",
+     "source_ref": "activities.csv:row 32",
+     "name": "Building automation controls"
+    },
+    {
+     "kind": "activity",
+     "external_id": "A1370",
+     "source_ref": "activities.csv:row 31",
+     "name": "Install VAV boxes"
+    },
+    {
+     "kind": "dependency",
+     "external_id": "A1350->A1370:FS",
+     "source_ref": "dependencies.csv:row 34",
+     "name": ""
+    },
+    {
+     "kind": "dependency",
+     "external_id": "A1370->A1360:FS",
+     "source_ref": "dependencies.csv:row 35",
+     "name": ""
+    },
+    {
+     "kind": "dependency",
+     "external_id": "A1360->A1350:FS",
+     "source_ref": "dependencies.csv:row 86",
+     "name": ""
+    }
+   ],
+   "slip_days": null,
+   "latest_feasible_date": null,
+   "blocking_action": "Remove or re-sequence a link so the loop no longer closes.",
+   "parties": [
+    "Northwind Mechanical"
+   ],
+   "activity_ids": [
+    "A1350",
+    "A1360",
+    "A1370"
+   ],
+   "downstream_ids": [
+    "A1900",
+    "A1910",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "44cf9698c241",
+   "rule_id": "STL-01",
+   "rule": "Shop drawing details a different steel section than the design",
+   "type": "shop_drawing",
+   "severity": "medium",
+   "title": "Level 6 3/C-D: 6G11 is detailed as W24x62, but S-106 calls for W24x55",
+   "facts": {
+    "submittal": "S-03",
+    "level": "6",
+    "location": "3/C-D",
+    "design_sheet": "S-106",
+    "shop_sheet": "E-6",
+    "shop_mark": "6G11",
+    "attribute": "size",
+    "design_value": "W24x55",
+    "shop_value": "W24x62",
+    "weight_change": "heavier"
+   },
+   "sources": [
+    {
+     "kind": "design_member",
+     "external_id": "S-106:3/C-D",
+     "source_ref": "structural_framing_plans_S-104_to_S-106.pdf:page 3 (sheet S-106)",
+     "name": "W24x55 at 3/C-D",
+     "document": "structural_framing_plans_S-104_to_S-106.pdf",
+     "page": 3,
+     "bbox": [
+      840.0,
+      755.7,
+      1110.0,
+      768.0
+     ]
+    },
+    {
+     "kind": "shop_member",
+     "external_id": "E-6:6G11",
+     "source_ref": "S-03_steel_shop_drawings_L4-L6.pdf:page 3 (sheet E-6)",
+     "name": "6G11 W24x62 at 3/C-D",
+     "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+     "page": 3,
+     "bbox": [
+      840.0,
+      755.7,
+      1110.0,
+      768.0
+     ]
+    },
+    {
+     "kind": "submittal",
+     "external_id": "S-03",
+     "source_ref": "submittals.csv:row 3",
+     "name": "Structural steel L4-L6 shop drawings"
+    }
+   ],
+   "slip_days": null,
+   "latest_feasible_date": null,
+   "blocking_action": "Return S-03 for correction: 6G11 must be W24x55 per S-106, unless the engineer of record accepts W24x62 in writing.",
+   "parties": [
+    "Keystone Structural Engineers"
+   ],
+   "activity_ids": [
+    "A1080"
+   ],
+   "downstream_ids": [
+    "A1090",
+    "A1110",
+    "A1120",
+    "A1130",
+    "A1605",
+    "A1210",
+    "A1310",
+    "A1320",
+    "A1330",
+    "A1340",
+    "A1410",
+    "A1510",
+    "A1620",
+    "A1800",
+    "A1220",
+    "A1250",
+    "A1880",
+    "A1350",
+    "A1140",
+    "A1420",
+    "A1520",
+    "A1610",
+    "A1630",
+    "A1700",
+    "A1870",
+    "A1230",
+    "A1820",
+    "A1240",
+    "A1260",
+    "A1530",
+    "A1710",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1370",
+    "A1830",
+    "A1360",
+    "A1720",
+    "A1840",
+    "A1900",
+    "A1850",
+    "A1910",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "ae7d56d840c5",
+   "rule_id": "STL-01",
+   "rule": "Shop drawing details a different steel section than the design",
+   "type": "shop_drawing",
+   "severity": "high",
+   "title": "Level 4 B/2-3: 4B12 is detailed as W16x26, but S-104 calls for W18x35",
+   "facts": {
+    "submittal": "S-03",
+    "level": "4",
+    "location": "B/2-3",
+    "design_sheet": "S-104",
+    "shop_sheet": "E-4",
+    "shop_mark": "4B12",
+    "attribute": "size",
+    "design_value": "W18x35",
+    "shop_value": "W16x26",
+    "weight_change": "lighter"
+   },
+   "sources": [
+    {
+     "kind": "design_member",
+     "external_id": "S-104:B/2-3",
+     "source_ref": "structural_framing_plans_S-104_to_S-106.pdf:page 1 (sheet S-104)",
+     "name": "W18x35 at B/2-3",
+     "document": "structural_framing_plans_S-104_to_S-106.pdf",
+     "page": 1,
+     "bbox": [
+      570.0,
+      768.0,
+      630.2,
+      1038.0
+     ]
+    },
+    {
+     "kind": "shop_member",
+     "external_id": "E-4:4B12",
+     "source_ref": "S-03_steel_shop_drawings_L4-L6.pdf:page 1 (sheet E-4)",
+     "name": "4B12 W16x26 at B/2-3",
+     "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+     "page": 1,
+     "bbox": [
+      570.0,
+      768.0,
+      594.7,
+      1038.0
+     ]
+    },
+    {
+     "kind": "submittal",
+     "external_id": "S-03",
+     "source_ref": "submittals.csv:row 3",
+     "name": "Structural steel L4-L6 shop drawings"
+    }
+   ],
+   "slip_days": null,
+   "latest_feasible_date": null,
+   "blocking_action": "Return S-03 for correction: 4B12 must be W18x35 per S-104, unless the engineer of record accepts W16x26 in writing.",
+   "parties": [
+    "Keystone Structural Engineers"
+   ],
+   "activity_ids": [
+    "A1080"
+   ],
+   "downstream_ids": [
+    "A1090",
+    "A1110",
+    "A1120",
+    "A1130",
+    "A1605",
+    "A1210",
+    "A1310",
+    "A1320",
+    "A1330",
+    "A1340",
+    "A1410",
+    "A1510",
+    "A1620",
+    "A1800",
+    "A1220",
+    "A1250",
+    "A1880",
+    "A1350",
+    "A1140",
+    "A1420",
+    "A1520",
+    "A1610",
+    "A1630",
+    "A1700",
+    "A1870",
+    "A1230",
+    "A1820",
+    "A1240",
+    "A1260",
+    "A1530",
+    "A1710",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1370",
+    "A1830",
+    "A1360",
+    "A1720",
+    "A1840",
+    "A1900",
+    "A1850",
+    "A1910",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "53d86b1c1a27",
+   "rule_id": "STL-02",
+   "rule": "Design member missing from the shop drawings",
+   "type": "shop_drawing",
+   "severity": "high",
+   "title": "Level 5 C+15'/3-4: the W16x31 on S-105 is missing from the shop drawings",
+   "facts": {
+    "submittal": "S-03",
+    "level": "5",
+    "location": "C+15'/3-4",
+    "design_sheet": "S-105",
+    "shop_sheet": "E-5",
+    "attribute": "member",
+    "design_value": "W16x31",
+    "shop_value": null
+   },
+   "sources": [
+    {
+     "kind": "design_member",
+     "external_id": "S-105:C+15'/3-4",
+     "source_ref": "structural_framing_plans_S-104_to_S-106.pdf:page 2 (sheet S-105)",
+     "name": "W16x31 at C+15'/3-4",
+     "document": "structural_framing_plans_S-104_to_S-106.pdf",
+     "page": 2,
+     "bbox": [
+      975.0,
+      498.0,
+      1035.2,
+      768.0
+     ]
+    },
+    {
+     "kind": "submittal",
+     "external_id": "S-03",
+     "source_ref": "submittals.csv:row 3",
+     "name": "Structural steel L4-L6 shop drawings"
+    }
+   ],
+   "slip_days": null,
+   "latest_feasible_date": null,
+   "blocking_action": "Return S-03 for correction: add the W16x31 at C+15'/3-4 shown on S-105.",
+   "parties": [
+    "Keystone Structural Engineers"
+   ],
+   "activity_ids": [
+    "A1080"
+   ],
+   "downstream_ids": [
+    "A1090",
+    "A1110",
+    "A1120",
+    "A1130",
+    "A1605",
+    "A1210",
+    "A1310",
+    "A1320",
+    "A1330",
+    "A1340",
+    "A1410",
+    "A1510",
+    "A1620",
+    "A1800",
+    "A1220",
+    "A1250",
+    "A1880",
+    "A1350",
+    "A1140",
+    "A1420",
+    "A1520",
+    "A1610",
+    "A1630",
+    "A1700",
+    "A1870",
+    "A1230",
+    "A1820",
+    "A1240",
+    "A1260",
+    "A1530",
+    "A1710",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1370",
+    "A1830",
+    "A1360",
+    "A1720",
+    "A1840",
+    "A1900",
+    "A1850",
+    "A1910",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "8aae2c51a14c",
+   "rule_id": "STL-03",
+   "rule": "Shop drawing member not on the design drawings",
+   "type": "shop_drawing",
+   "severity": "medium",
+   "title": "Level 5 A+10'/1-2: 5B2 (W12x14) on E-5 is not on the design drawings",
+   "facts": {
+    "submittal": "S-03",
+    "level": "5",
+    "location": "A+10'/1-2",
+    "shop_sheet": "E-5",
+    "shop_mark": "5B2",
+    "attribute": "member",
+    "design_value": null,
+    "shop_value": "W12x14"
+   },
+   "sources": [
+    {
+     "kind": "shop_member",
+     "external_id": "E-5:5B2",
+     "source_ref": "S-03_steel_shop_drawings_L4-L6.pdf:page 2 (sheet E-5)",
+     "name": "5B2 W12x14 at A+10'/1-2",
+     "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+     "page": 2,
+     "bbox": [
+      390.0,
+      1038.0,
+      410.2,
+      1308.0
+     ]
+    },
+    {
+     "kind": "submittal",
+     "external_id": "S-03",
+     "source_ref": "submittals.csv:row 3",
+     "name": "Structural steel L4-L6 shop drawings"
+    }
+   ],
+   "slip_days": null,
+   "latest_feasible_date": null,
+   "blocking_action": "Confirm 5B2 with the engineer of record. Remove it from S-03 unless the design is revised to include it.",
+   "parties": [
+    "Keystone Structural Engineers"
+   ],
+   "activity_ids": [
+    "A1080"
+   ],
+   "downstream_ids": [
+    "A1090",
+    "A1110",
+    "A1120",
+    "A1130",
+    "A1605",
+    "A1210",
+    "A1310",
+    "A1320",
+    "A1330",
+    "A1340",
+    "A1410",
+    "A1510",
+    "A1620",
+    "A1800",
+    "A1220",
+    "A1250",
+    "A1880",
+    "A1350",
+    "A1140",
+    "A1420",
+    "A1520",
+    "A1610",
+    "A1630",
+    "A1700",
+    "A1870",
+    "A1230",
+    "A1820",
+    "A1240",
+    "A1260",
+    "A1530",
+    "A1710",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1370",
+    "A1830",
+    "A1360",
+    "A1720",
+    "A1840",
+    "A1900",
+    "A1850",
+    "A1910",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "b757b25313d9",
+   "rule_id": "STL-04",
+   "rule": "Top of steel differs from the design",
+   "type": "shop_drawing",
+   "severity": "high",
+   "title": "Level 6 2/B-C: 6G6 top of steel is 64'-1 1/2\", 6\" lower than 64'-7 1/2\" on S-106",
+   "facts": {
+    "submittal": "S-03",
+    "level": "6",
+    "location": "2/B-C",
+    "design_sheet": "S-106",
+    "shop_sheet": "E-6",
+    "shop_mark": "6G6",
+    "attribute": "top_of_steel",
+    "design_value": "64'-7 1/2\"",
+    "shop_value": "64'-1 1/2\"",
+    "difference_in": -6.0
+   },
+   "sources": [
+    {
+     "kind": "design_member",
+     "external_id": "S-106:2/B-C",
+     "source_ref": "structural_framing_plans_S-104_to_S-106.pdf:page 3 (sheet S-106)",
+     "name": "W24x55 at 2/B-C",
+     "document": "structural_framing_plans_S-104_to_S-106.pdf",
+     "page": 3,
+     "bbox": [
+      570.0,
+      1025.7,
+      840.0,
+      1038.0
+     ]
+    },
+    {
+     "kind": "shop_member",
+     "external_id": "E-6:6G6",
+     "source_ref": "S-03_steel_shop_drawings_L4-L6.pdf:page 3 (sheet E-6)",
+     "name": "6G6 W24x55 at 2/B-C",
+     "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+     "page": 3,
+     "bbox": [
+      570.0,
+      1025.7,
+      840.0,
+      1038.0
+     ]
+    },
+    {
+     "kind": "submittal",
+     "external_id": "S-03",
+     "source_ref": "submittals.csv:row 3",
+     "name": "Structural steel L4-L6 shop drawings"
+    }
+   ],
+   "slip_days": null,
+   "latest_feasible_date": null,
+   "blocking_action": "Return S-03 for correction: set 6G6 top of steel to 64'-7 1/2\" per S-106.",
+   "parties": [
+    "Keystone Structural Engineers"
+   ],
+   "activity_ids": [
+    "A1080"
+   ],
+   "downstream_ids": [
+    "A1090",
+    "A1110",
+    "A1120",
+    "A1130",
+    "A1605",
+    "A1210",
+    "A1310",
+    "A1320",
+    "A1330",
+    "A1340",
+    "A1410",
+    "A1510",
+    "A1620",
+    "A1800",
+    "A1220",
+    "A1250",
+    "A1880",
+    "A1350",
+    "A1140",
+    "A1420",
+    "A1520",
+    "A1610",
+    "A1630",
+    "A1700",
+    "A1870",
+    "A1230",
+    "A1820",
+    "A1240",
+    "A1260",
+    "A1530",
+    "A1710",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1370",
+    "A1830",
+    "A1360",
+    "A1720",
+    "A1840",
+    "A1900",
+    "A1850",
+    "A1910",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "04414cec54c5",
+   "rule_id": "STL-05",
+   "rule": "Camber differs from the design",
+   "type": "shop_drawing",
+   "severity": "medium",
+   "title": "Level 4 3/C-D: 4G11 has no camber, but S-104 calls for 3/4\" camber",
+   "facts": {
+    "submittal": "S-03",
+    "level": "4",
+    "location": "3/C-D",
+    "design_sheet": "S-104",
+    "shop_sheet": "E-4",
+    "shop_mark": "4G11",
+    "attribute": "camber",
+    "design_value": "3/4\"",
+    "shop_value": "none"
+   },
+   "sources": [
+    {
+     "kind": "design_member",
+     "external_id": "S-104:3/C-D",
+     "source_ref": "structural_framing_plans_S-104_to_S-106.pdf:page 1 (sheet S-104)",
+     "name": "W24x55 at 3/C-D",
+     "document": "structural_framing_plans_S-104_to_S-106.pdf",
+     "page": 1,
+     "bbox": [
+      840.0,
+      755.7,
+      1110.0,
+      768.0
+     ]
+    },
+    {
+     "kind": "shop_member",
+     "external_id": "E-4:4G11",
+     "source_ref": "S-03_steel_shop_drawings_L4-L6.pdf:page 1 (sheet E-4)",
+     "name": "4G11 W24x55 at 3/C-D",
+     "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+     "page": 1,
+     "bbox": [
+      840.0,
+      755.7,
+      1110.0,
+      768.0
+     ]
+    },
+    {
+     "kind": "submittal",
+     "external_id": "S-03",
+     "source_ref": "submittals.csv:row 3",
+     "name": "Structural steel L4-L6 shop drawings"
+    }
+   ],
+   "slip_days": null,
+   "latest_feasible_date": null,
+   "blocking_action": "Return S-03 for correction: 4G11 needs 3/4\" camber per S-104.",
+   "parties": [
+    "Keystone Structural Engineers"
+   ],
+   "activity_ids": [
+    "A1080"
+   ],
+   "downstream_ids": [
+    "A1090",
+    "A1110",
+    "A1120",
+    "A1130",
+    "A1605",
+    "A1210",
+    "A1310",
+    "A1320",
+    "A1330",
+    "A1340",
+    "A1410",
+    "A1510",
+    "A1620",
+    "A1800",
+    "A1220",
+    "A1250",
+    "A1880",
+    "A1350",
+    "A1140",
+    "A1420",
+    "A1520",
+    "A1610",
+    "A1630",
+    "A1700",
+    "A1870",
+    "A1230",
+    "A1820",
+    "A1240",
+    "A1260",
+    "A1530",
+    "A1710",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1370",
+    "A1830",
+    "A1360",
+    "A1720",
+    "A1840",
+    "A1900",
+    "A1850",
+    "A1910",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  }
+ ],
+ "skipped": [
+  {
+   "rule_id": "PROC-03",
+   "item_id": "P-05",
+   "reason": "missing delivery date"
+  }
+ ],
+ "warnings": []
+}
