@@ -106,4 +106,5 @@ export interface DemoData {
   conflicts: Conflict[];
   skipped: { rule_id: string; item_id: string; reason: string }[];
   warnings: string[];
+  errors?: string[];
 }

@@ -27,14 +27,42 @@ The web app shows the sample project as the engine sees it: an overview dashboar
 with a Gantt chart, float, and the critical path, the shop drawing review with the design and
 shop drawings side by side, the submittal register, the procurement log, and the issue list.
 
-Until the upload API exists, the app reads `frontend/src/data/demo.json` and the sheet images in
-`frontend/public/demo/`. `backend/scripts/export_demo.py` writes both by running the real parsers,
-checkers, and float calculation on `sample_data/`. Rerun it after changing sample data or rules.
+Until the upload API exists, the app reads `frontend/src/data/project.json` and the sheet
+images it points to. `backend/scripts/export_demo.py` writes them by running the real parsers,
+checkers, and float calculation. With no arguments it exports the sample project. Rerun it after
+changing sample data or rules.
 
 ```bash
 cd backend && .venv/bin/python scripts/export_demo.py
 cd ../frontend && npm install && npm run dev    # http://localhost:3000
 ```
+
+### Showing a real project
+
+Put the project's files in one folder. Every file is optional; leave out what you do not have.
+
+```text
+My Project/
+  schedule.xer            P6 export (or activities.csv and dependencies.csv instead)
+  gates.csv
+  submittals.csv
+  procurement.csv
+  design/*.pdf            the engineer's framing plans
+  shop/*.pdf              the fabricator's erection drawings
+```
+
+The CSV columns are listed under Input files below. Then export it and refresh the browser:
+
+```bash
+cd backend
+.venv/bin/python scripts/export_demo.py --project "~/Desktop/My Project" --name "My Project"
+```
+
+A `.xer` schedule supplies the data date; with CSVs only, add `--data-date 2027-01-04`. Files
+that cannot be read are listed on the overview page under Import report rather than stopping the
+export. A real project is written only to `frontend/src/data/project.json` and
+`frontend/public/local/`, which git ignores, so client files never reach the repository. Run
+`npm run use-sample` in `frontend/` to switch back to the sample.
 
 ## Running without Docker
 

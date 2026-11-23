@@ -6,6 +6,16 @@ import { activityById, bySeverity, data, DATA_DATE, dayNumber, fmtDate, monthLab
 export const metadata = { title: "Procurement · Coordo" };
 
 export default function ProcurementPage() {
+  if (data.procurement.length === 0) {
+    return (
+      <div className="px-6 py-6">
+        <PageHeader title="Long-lead procurement" />
+        <Card>
+          <p className="p-6 text-sm text-slate-500">This project has no procurement log (procurement.csv).</p>
+        </Card>
+      </div>
+    );
+  }
   // The bars only place dates the export already holds. When an item has no delivery date,
   // the bar ends at the projected arrival PROC-01 computed, read from that conflict's facts.
   const rows = data.procurement.map((item) => {
@@ -21,7 +31,7 @@ export default function ProcurementPage() {
     [item.ordered, arrival, item.required_on_site, install?.start].filter(Boolean).map((d) => dayNumber(d!)),
   );
   const min = Math.min(...days, DATA_DATE) - 10;
-  const max = Math.max(...days) + 10;
+  const max = Math.max(...days, DATA_DATE) + 10;
   const pos = (day: number) => `${((day - min) / (max - min)) * 100}%`;
   const ticks: number[] = [];
   for (let day = min; day <= max; day++) {

@@ -3,11 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/ensure-data.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/ensure-data.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "pretypecheck": "node scripts/ensure-data.mjs",
+    "typecheck": "tsc --noEmit",
+    "use-sample": "node scripts/ensure-data.mjs --sample"
   },
   "dependencies": {
     "next": "16.4.5",

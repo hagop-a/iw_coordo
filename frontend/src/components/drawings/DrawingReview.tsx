@@ -23,6 +23,23 @@ function memberSource(conflict: Conflict, kind: "design_member" | "shop_member")
 }
 
 export function DrawingReview({ initialIssue }: { initialIssue?: string }) {
+  if (data.sheets.length === 0) {
+    return (
+      <div className="px-6 py-6">
+        <PageHeader title="Shop drawing review" />
+        <Card>
+          <p className="p-6 text-sm text-slate-500">
+            This project has no drawings. Put the engineer&apos;s framing plans in a design/ folder and
+            the fabricator&apos;s erection drawings in a shop/ folder, then export the project again.
+          </p>
+        </Card>
+      </div>
+    );
+  }
+  return <Review initialIssue={initialIssue} />;
+}
+
+function Review({ initialIssue }: { initialIssue?: string }) {
   const [activeId, setActiveId] = useState<string | null>(
     drawingIssues.find((c) => c.id === initialIssue)?.id ?? drawingIssues[0]?.id ?? null,
   );
@@ -101,7 +118,15 @@ export function DrawingReview({ initialIssue }: { initialIssue?: string }) {
           </ul>
         </Card>
 
-        {active && <IssueDetail issue={active} />}
+        {active ? (
+          <IssueDetail issue={active} />
+        ) : (
+          <Card>
+            <p className="p-6 text-sm text-slate-500">
+              No discrepancies: every shop drawing member matches the design drawings.
+            </p>
+          </Card>
+        )}
       </div>
 
       <Card

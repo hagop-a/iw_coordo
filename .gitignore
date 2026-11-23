@@ -12,3 +12,8 @@ next-env.d.ts
 *.tsbuildinfo
 storage_data/
 .DS_Store
+
+# Demo data for a real project, exported by backend/scripts/export_demo.py --project.
+# Client schedules and drawings must never be committed.
+frontend/src/data/project.json
+frontend/public/local/

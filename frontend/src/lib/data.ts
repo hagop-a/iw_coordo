@@ -1,9 +1,10 @@
-import raw from "@/data/demo.json";
+import raw from "@/data/project.json";
 
 import type { Activity, Conflict, DemoData, Severity, Sheet } from "./types";
 
-// Produced by backend/scripts/export_demo.py from the real parsers and checkers. Nothing on
-// screen is computed here beyond sorting, grouping, and placing bars on a timeline.
+// Produced by backend/scripts/export_demo.py from the real parsers and checkers: the sample
+// project, or a real one exported with --project. Nothing on screen is computed here beyond
+// sorting, grouping, and placing bars on a timeline.
 export const data = raw as unknown as DemoData;
 
 export const activityById = new Map<string, Activity>(data.activities.map((a) => [a.id, a]));

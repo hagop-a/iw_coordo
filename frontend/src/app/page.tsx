@@ -29,7 +29,7 @@ export default function OverviewPage() {
     label: CATEGORY_LABEL[type],
     count: conflicts.filter((c) => c.type === type).length,
   }));
-  const maxCategory = Math.max(...categories.map((c) => c.count));
+  const maxCategory = Math.max(1, ...categories.map((c) => c.count));
 
   const open = data.activities.filter((a) => a.status !== "complete");
   const critical = open.filter((a) => a.critical);
@@ -52,11 +52,13 @@ export default function OverviewPage() {
         )} · status as of ${fmtLongDate(data.project.data_date)}`}
       />
 
+      {(data.errors?.length || data.warnings.length) > 0 && <ImportReport />}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Open issues" value={conflicts.length} href="/issues">
           <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-slate-100">
             {severityCounts.map(({ severity, count }) => (
-              <div key={severity} className={SEVERITY_DOT[severity]} style={{ width: `${(count / conflicts.length) * 100}%` }} />
+              <div key={severity} className={SEVERITY_DOT[severity]} style={{ width: `${(count / Math.max(conflicts.length, 1)) * 100}%` }} />
             ))}
           </div>
           <div className="mt-2 flex flex-wrap gap-x-3 text-xs text-slate-500">
@@ -75,8 +77,14 @@ export default function OverviewPage() {
         </Stat>
         <Stat label="Shop drawings reviewed" value={shopSheets.reduce((n, s) => n + s.member_count, 0)} suffix="members" href="/drawings">
           <p className="mt-3 text-xs text-slate-500">
-            <span className="font-semibold text-rose-600">{drawingIssues.length}</span> discrepancies on{" "}
-            {shopSheets.length} sheets of submittal {String(drawingIssues[0]?.facts.submittal ?? "")}.
+            {shopSheets.length === 0 ? (
+              "No shop drawings in this project."
+            ) : (
+              <>
+                <span className="font-semibold text-rose-600">{drawingIssues.length}</span> discrepancies on{" "}
+                {shopSheets.length} shop drawing sheets.
+              </>
+            )}
           </p>
         </Stat>
         <Stat label="Progress" value={`${progress}%`} suffix="of activities complete" href="/schedule">
@@ -159,6 +167,28 @@ export default function OverviewPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function ImportReport() {
+  const errors = data.errors ?? [];
+  return (
+    <details className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
+      <summary className="cursor-pointer font-medium">
+        Import report: {errors.length} errors, {data.warnings.length} warnings. Findings may be
+        incomplete where a file or page could not be read.
+      </summary>
+      <ul className="mt-2 max-h-64 space-y-1 overflow-auto font-mono text-xs">
+        {errors.map((error) => (
+          <li key={`e-${error}`} className="text-rose-700">
+            {error}
+          </li>
+        ))}
+        {data.warnings.map((warning) => (
+          <li key={`w-${warning}`}>{warning}</li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

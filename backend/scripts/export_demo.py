@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
-"""Export the sample project, run through the real engine, as data for the demo frontend.
+"""Run a project through the real engine and export it as data for the demo frontend.
 
-Run from backend/: python scripts/export_demo.py
+Run from backend/:
 
-Writes frontend/src/data/demo.json and a PNG of every drawing sheet to frontend/public/demo/.
+    python scripts/export_demo.py                       # the fictional sample project
+    python scripts/export_demo.py --project ~/jobs/x    # a real project folder (see README)
+
 Every conflict, float value and drawing location in the output comes from the same parsers,
 checkers and impact analysis the evaluation runs. The frontend only displays it. This stands in
 for the API until the upload endpoints and the analysis job exist.
+
+The sample is written to frontend/src/data/sample.json and public/demo/, which are committed.
+A real project is written only to frontend/src/data/project.json and public/local/, which git
+ignores, so client drawings and schedules never end up in the repository. The app always shows
+project.json; `npm run use-sample` in frontend/ switches back to the sample.
 """
 
+import argparse
 import json
+import re
+import shutil
 import sys
 from datetime import date
 from pathlib import Path
@@ -24,14 +34,27 @@ from run_eval import EXPECTED_PATH, SAMPLE_DATA_DIR, load_drawings, load_files  
 
 from app.checkers.registry import run_checkers  # noqa: E402
 from app.checkers.severity import classify_severity  # noqa: E402
+from app.domain.enums import DrawingRole, FileKind  # noqa: E402
 from app.domain.records import ProjectSnapshot  # noqa: E402
 from app.impact.network import downstream_activities, total_float  # noqa: E402
 from app.parsers.bundle import build_snapshot  # noqa: E402
+from app.parsers.drawings import DrawingFile  # noqa: E402
 
 FRONTEND_DIR = BACKEND_DIR.parent / "frontend"
-DATA_PATH = FRONTEND_DIR / "src" / "data" / "demo.json"
-SHEETS_DIR = FRONTEND_DIR / "public" / "demo" / "sheets"
+DATA_DIR = FRONTEND_DIR / "src" / "data"
+SAMPLE_JSON = DATA_DIR / "sample.json"
+PROJECT_JSON = DATA_DIR / "project.json"
+SAMPLE_IMAGES = ("demo/sheets", FRONTEND_DIR / "public" / "demo" / "sheets")
+LOCAL_IMAGES = ("local/sheets", FRONTEND_DIR / "public" / "local" / "sheets")
 RENDER_SCALE = 1.5
+
+CSV_FILES = {
+    "activities.csv": FileKind.ACTIVITIES_CSV,
+    "dependencies.csv": FileKind.DEPENDENCIES_CSV,
+    "gates.csv": FileKind.GATES_CSV,
+    "submittals.csv": FileKind.SUBMITTALS_CSV,
+    "procurement.csv": FileKind.PROCUREMENT_CSV,
+}
 
 RULES = {
     "SEQ-01": "Relationship type and lag between two activities not respected",
@@ -69,15 +92,36 @@ def related_activities(snapshot: ProjectSnapshot, sources) -> set[str]:
     return found
 
 
-def render_sheets(snapshot: ProjectSnapshot) -> list[dict]:
-    SHEETS_DIR.mkdir(parents=True, exist_ok=True)
+def find_project_files(folder: Path) -> tuple[dict, list[DrawingFile], dict[str, Path]]:
+    """Files by name: a .xer schedule or activities.csv and dependencies.csv, the other CSVs,
+    and drawing PDFs under design/ and shop/. Anything missing is simply left out."""
+    files = {}
+    xer = sorted(folder.glob("*.xer"))
+    if xer:
+        files[FileKind.SCHEDULE_XER] = (xer[0].name, xer[0].read_bytes())
+    for name, kind in CSV_FILES.items():
+        if (folder / name).exists():
+            files[kind] = (name, (folder / name).read_bytes())
+    drawings, paths = [], {}
+    for role in DrawingRole:
+        for pdf in sorted((folder / role.value).glob("*.pdf")):
+            drawings.append(DrawingFile(role, pdf.name, pdf.read_bytes()))
+            paths[pdf.name] = pdf
+    return files, drawings, paths
+
+
+def render_sheets(snapshot: ProjectSnapshot, paths: dict[str, Path], images) -> list[dict]:
+    url_prefix, folder = images
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
     sheets = []
-    for sheet in snapshot.drawing_sheets:
-        document = pdfium.PdfDocument(SAMPLE_DATA_DIR / "documents" / sheet.document)
+    for index, sheet in enumerate(snapshot.drawing_sheets):
+        document = pdfium.PdfDocument(paths[sheet.document])
         page = document[sheet.page - 1]
         width, height = page.get_size()
         image = page.render(scale=RENDER_SCALE).to_pil().convert("L")
-        image.save(SHEETS_DIR / f"{sheet.sheet}.png", optimize=True)
+        filename = f"{index:02d}-{re.sub(r'[^A-Za-z0-9.-]+', '_', sheet.sheet)}.png"
+        image.save(folder / filename, optimize=True)
         document.close()
         sheets.append(
             {
@@ -88,7 +132,7 @@ def render_sheets(snapshot: ProjectSnapshot) -> list[dict]:
                 "level": sheet.level,
                 "submittal_id": sheet.submittal_id,
                 "member_count": sheet.member_count,
-                "image": f"/demo/sheets/{sheet.sheet}.png",
+                "image": f"/{url_prefix}/{filename}",
                 "width": width,
                 "height": height,
             }
@@ -97,11 +141,56 @@ def render_sheets(snapshot: ProjectSnapshot) -> list[dict]:
 
 
 def main() -> None:
-    bundle = build_snapshot(load_files("csv"), load_drawings())
-    if not bundle.ok:
-        raise SystemExit("\n".join(str(error) for error in bundle.errors))
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
+    parser.add_argument("--project", type=Path, help="folder holding a real project's files")
+    parser.add_argument("--name", help="project name to show (default: the folder name)")
+    parser.add_argument(
+        "--data-date",
+        type=date.fromisoformat,
+        help="status date, YYYY-MM-DD. Required unless the project has a .xer schedule.",
+    )
+    arguments = parser.parse_args()
+
+    if arguments.project:
+        folder = arguments.project.expanduser().resolve()
+        if not folder.is_dir():
+            raise SystemExit(f"Not a folder: {folder}")
+        files, drawings, paths = find_project_files(folder)
+        if not files and not drawings:
+            raise SystemExit(f"No project files found in {folder}. See the README for names.")
+        name, note, images = (
+            arguments.name or folder.name,
+            f"Imported from {folder.name}",
+            LOCAL_IMAGES,
+        )
+    else:
+        files, drawings = load_files("csv"), load_drawings()
+        paths = {
+            drawing.filename: SAMPLE_DATA_DIR / "documents" / drawing.filename
+            for drawing in drawings
+        }
+        name, note, images = (
+            "Cedar Point Office Building",
+            "Fictional sample project",
+            SAMPLE_IMAGES,
+        )
+
+    bundle = build_snapshot(files, drawings)
     snapshot = bundle.snapshot
-    snapshot.data_date = date.fromisoformat(json.loads(EXPECTED_PATH.read_text())["data_date"])
+    if arguments.data_date:
+        snapshot.data_date = arguments.data_date
+    elif not arguments.project:
+        snapshot.data_date = date.fromisoformat(json.loads(EXPECTED_PATH.read_text())["data_date"])
+    if snapshot.data_date is None:
+        raise SystemExit(
+            "No data date: pass --data-date YYYY-MM-DD (a .xer schedule supplies one)."
+        )
+    for problem in bundle.errors:
+        print(f"error: {problem}")
+    for problem in bundle.warnings:
+        print(f"warning: {problem}")
     result = run_checkers(snapshot)
     floats = total_float(snapshot)
 
@@ -159,11 +248,11 @@ def main() -> None:
     finishes = [a.effective_finish for a in snapshot.activities if a.effective_finish]
     data = {
         "project": {
-            "name": "Cedar Point Office Building",
-            "note": "Fictional sample project",
+            "name": name,
+            "note": note,
             "data_date": iso(snapshot.data_date),
-            "start": iso(min(starts)),
-            "finish": iso(max(finishes)),
+            "start": iso(min(starts, default=snapshot.data_date)),
+            "finish": iso(max(finishes, default=snapshot.data_date)),
         },
         "rules": RULES,
         "activities": activities,
@@ -208,19 +297,25 @@ def main() -> None:
             }
             for p in snapshot.procurement
         ],
-        "sheets": render_sheets(snapshot),
+        "sheets": render_sheets(snapshot, paths, images),
         "conflicts": conflicts,
         "skipped": [
             {"rule_id": s.rule_id, "item_id": s.item_id, "reason": s.reason} for s in result.skipped
         ],
         "warnings": [str(warning) for warning in bundle.warnings],
+        "errors": [str(error) for error in bundle.errors],
     }
-    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    DATA_PATH.write_text(json.dumps(data, indent=1) + "\n")
-    print(f"{len(activities)} activities, {len(conflicts)} conflicts, {len(data['sheets'])} sheets")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(data, indent=1) + "\n"
+    targets = [PROJECT_JSON] if arguments.project else [SAMPLE_JSON, PROJECT_JSON]
+    for target in targets:
+        target.write_text(text)
     print(
-        f"Wrote {DATA_PATH.relative_to(BACKEND_DIR.parent)} and {len(data['sheets'])} sheet images"
+        f"{name}: {len(activities)} activities, {len(conflicts)} conflicts, "
+        f"{len(data['sheets'])} drawing sheets, {len(bundle.errors)} import errors, "
+        f"{len(bundle.warnings)} warnings"
     )
+    print("Wrote " + ", ".join(str(t.relative_to(BACKEND_DIR.parent)) for t in targets))
 
 
 if __name__ == "__main__":
