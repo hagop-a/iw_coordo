@@ -11,6 +11,8 @@ so the evaluation stays an independent comparison.
 Dependency loops cannot be scheduled in real P6. The loop here also appears in schedule.xer so
 that the two schedule formats stay equivalent; treat that file as a parser test, not a true export.
 
+Steel design and shop drawing PDFs come from drawings.py.
+
 Run from the repository root: python3 sample_data/generate.py
 """
 
@@ -19,6 +21,8 @@ from __future__ import annotations
 import csv
 from datetime import date, timedelta
 from pathlib import Path
+
+from drawings import write_drawings
 
 OUTPUT = Path(__file__).resolve().parent
 DATA_DATE = date(2027, 1, 4)
@@ -357,6 +361,7 @@ def main() -> None:
     write_csv("submittals.csv", build_submittals())
     write_csv("procurement.csv", build_procurement())
     write_xer(activities, dependencies)
+    write_drawings()
     print(f"{len(activities)} activities, {len(dependencies)} dependencies, {len(GATES)} gates")
 
 
