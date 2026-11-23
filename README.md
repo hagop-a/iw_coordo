@@ -1,9 +1,11 @@
 # Coordo
 
-AI-powered construction assurance: checks a project's schedule, submittals, and procurement
-data for conflicts between parties before they become expensive field problems.
+AI-powered construction assurance: checks a fabricator's shop drawings against the design
+drawings, and a project's schedule, submittals, and procurement data against each other, so
+conflicts between parties are caught before they become expensive field problems.
 
-Detection is deterministic Python. The LLM only explains conflicts that code already found.
+Detection is deterministic Python, including reading the drawings. The LLM only explains
+conflicts that code already found.
 
 ## Quick start
 
@@ -73,6 +75,11 @@ Claude, so treat it as a stopgap. Set `LLM_FALLBACK_PROVIDERS=` (empty) to turn 
 | PROC-01 | Order date plus lead time is later than the required on-site date |
 | PROC-02 | Submittal approval is later than the latest date the item can be ordered |
 | PROC-03 | Expected delivery is later than the install activity's start |
+| STL-01 | A shop drawing details a different steel section than the design calls for |
+| STL-02 | A member on the design framing plan is missing from the shop drawings |
+| STL-03 | A member on the shop drawings is not on the design framing plan |
+| STL-04 | A member's top of steel elevation differs from the design by more than 1/16 in |
+| STL-05 | A member's camber differs from the design by more than 1/16 in |
 
 Same-day boundaries are allowed, such as starting the day a predecessor finishes. All durations
 and slips are calendar days for now. See `ASSUMPTION:` comments in `backend/app` for the details.
@@ -94,14 +101,38 @@ reported together with their row and column. `sample_data/` contains a complete 
 An XER file can replace the activities and dependencies CSVs. To set each activity's party, use
 an activity code type named `RESP`; otherwise the WBS element name is used.
 
+### Steel drawings
+
+Two kinds of PDF are compared level by level: the engineer's framing plans and the fabricator's
+erection drawings from a shop drawing submittal. For now the reader expects structural steel
+plans exported from CAD as vector PDFs with a text layer. Scanned drawings are reported as
+unreadable rather than guessed at. Each plan needs:
+
+- Grid bubbles (circles with the grid name) on the extensions of dashed or thin grid lines.
+- A scale note such as `SCALE: 1/8" = 1'-0"` and a title naming the level, such as
+  `LEVEL 4 FRAMING PLAN`.
+- Each member drawn as one solid line, labeled with its size (`W18x35`), and optionally
+  `c=3/4"` for camber and `TOS 38'-6"` for a local top of steel. A general note sets the default
+  top of steel, such as `TOP OF STEEL (TOS) EL. 38'-7 1/2" UNLESS NOTED OTHERWISE`.
+- On erection drawings, a piece mark next to each member and a bill of materials with `MARK`,
+  `SIZE`, `CAMBER`, and `TOS EL.` columns. The title block names the submittal, such as
+  `SUBMITTAL S-03`, which ties the drawings to the submittal log and the schedule.
+
+Members are matched by grid location, so `B/2-3` is the member on grid B from 2 to 3 and
+`C+15'/3-4` is the infill beam 15 ft past grid C. Labels that cannot be tied to a member, piece
+marks missing from the bill of materials, and similar problems are reported as warnings.
+
 ## Sample project and evaluation
 
 `sample_data/generate.py` builds the fictional Cedar Point Office Building: 63 activities,
-15 submittals, and 8 long-lead items. It seeds 17 conflicts across all seven rules, listed by
-hand in `backend/eval/expected_conflicts.json`, plus near-miss decoys that must not be flagged.
+15 submittals, and 8 long-lead items. `sample_data/drawings.py` adds framing plans for levels 4
+to 6 and the fabricator's erection drawings for submittal S-03, in `sample_data/documents/`.
+Together they seed 23 conflicts across all twelve rules, listed by hand in
+`backend/eval/expected_conflicts.json`, plus near-miss decoys that must not be flagged.
 
-`run_eval.py` reports precision, recall, misses, false positives, and slip mismatches. A perfect
-score means the rules still detect these scenarios. Because the same author wrote the rules and
-the scenarios, it does not establish accuracy on real project data.
+`run_eval.py` reports precision, recall, misses, false positives, slip mismatches, and drawing
+values read wrong. Add `--show-conflicts` to list every conflict found. A perfect score means
+the rules still detect these scenarios. Because the same author wrote the rules, the drawings,
+and the scenarios, it does not establish accuracy on real project data or real drawings.
 
 See [CLAUDE.md](CLAUDE.md) for architecture and conventions.

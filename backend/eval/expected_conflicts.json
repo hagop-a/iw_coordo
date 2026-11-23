@@ -2,6 +2,7 @@
   "project": "Cedar Point Office Building (fictional)",
   "data_date": "2027-01-04",
   "notes": "Written by hand from the seeded scenarios and hand-calculated dates. Do not regenerate from checker output. `records` lists the activities, submittals, and procurement items involved.",
+  "drawing_notes": "Steel members are named <sheet>:<grid location> on the design framing plans and <sheet>:<piece mark> on the S-03 shop drawings. A grid location is the grid line the member runs along, then the grid lines it spans, such as B/2-3; an infill beam is named by its offset from the grid line before it, such as C+15'/3-4. Piece marks were read off the erection plans by hand. `expected_values` are the design and shop values as the drawings state them.",
   "conflicts": [
     {
       "id": "flooring-before-paint-finishes",
@@ -121,6 +122,60 @@
       "records": ["P-02", "A1250"],
       "expected_slip_days": 33,
       "scenario": "The generator arrives after its installation is scheduled to start."
+    },
+    {
+      "id": "steel-beam-detailed-too-light",
+      "rule_id": "STL-01",
+      "records": ["S-104:B/2-3", "E-4:4B12", "S-03"],
+      "expected_slip_days": null,
+      "expected_values": {"design": "W18x35", "shop": "W16x26"},
+      "scenario": "Level 4: the interior beam on grid B between 2 and 3 is detailed one size lighter than designed."
+    },
+    {
+      "id": "steel-girder-detailed-heavier",
+      "rule_id": "STL-01",
+      "records": ["S-106:3/C-D", "E-6:6G11", "S-03"],
+      "expected_slip_days": null,
+      "expected_values": {"design": "W24x55", "shop": "W24x62"},
+      "scenario": "Level 6: the girder on grid 3 between C and D is detailed heavier than designed, which still needs the engineer's approval."
+    },
+    {
+      "id": "steel-infill-beam-missing",
+      "rule_id": "STL-02",
+      "records": ["S-105:C+15'/3-4", "S-03"],
+      "expected_slip_days": null,
+      "expected_values": {"design": "W16x31", "shop": null},
+      "scenario": "Level 5: the infill beam at midspan of bay C-D/3-4 is not on the erection plan or the bill of materials."
+    },
+    {
+      "id": "steel-extra-beam-from-old-layout",
+      "rule_id": "STL-03",
+      "records": ["E-5:5B2", "S-03"],
+      "expected_slip_days": null,
+      "expected_values": {"design": null, "shop": "W12x14"},
+      "scenario": "Level 5: a W12x14 ten feet past grid A in bay A-B/1-2, left over from a superseded opening layout, is not in the design."
+    },
+    {
+      "id": "steel-girder-set-six-inches-low",
+      "rule_id": "STL-04",
+      "records": ["S-106:2/B-C", "E-6:6G6", "S-03"],
+      "expected_slip_days": null,
+      "expected_values": {"design": "64'-7 1/2\"", "shop": "64'-1 1/2\""},
+      "scenario": "Level 6: the girder on grid 2 between B and C is detailed 6 in below the level's default top of steel."
+    },
+    {
+      "id": "steel-girder-camber-dropped",
+      "rule_id": "STL-05",
+      "records": ["S-104:3/C-D", "E-4:4G11", "S-03"],
+      "expected_slip_days": null,
+      "expected_values": {"design": "3/4\"", "shop": "none"},
+      "scenario": "Level 4: the girder on grid 3 between C and D has its 3/4 in camber left off the bill of materials."
     }
+  ],
+  "decoys": [
+    "Level 4 infill A+15'/1-2 sits at 38'-6\" by a local note on S-104 and is detailed at 38'-6\": not a conflict.",
+    "The fabricator writes sections in capitals (W18X35), the same section as W18x35: not a conflict.",
+    "Design camber is written c=1/2\" on the plan and 1/2\" in the bill of materials: not a conflict.",
+    "Members with no camber label on the design and - in the bill of materials both have no camber: not a conflict."
   ]
 }

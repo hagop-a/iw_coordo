@@ -55,6 +55,7 @@ def test_eval_covers_every_rule_and_relationship_type():
     expected = run_eval.json.loads(run_eval.EXPECTED_PATH.read_text())["conflicts"]
     assert {item["rule_id"] for item in expected} == {
         "SEQ-01", "SEQ-02", "SEQ-03", "SEQ-04", "PROC-01", "PROC-02", "PROC-03",
+        "STL-01", "STL-02", "STL-03", "STL-04", "STL-05",
     }  # fmt: skip
     conflicts = run_eval.evaluate("csv").check_result.conflicts
     relationships = {c.facts["relationship"] for c in conflicts if c.rule_id == "SEQ-01"}
@@ -65,15 +66,16 @@ def test_compare_reports_misses_and_false_positives():
     conflicts = run_eval.evaluate("csv").check_result
     expected = run_eval.json.loads(run_eval.EXPECTED_PATH.read_text())["conflicts"]
 
+    total = len(expected)
     without_one = replace(conflicts, conflicts=conflicts.conflicts[1:])
     missed = run_eval.compare(without_one, expected)
     assert len(missed.missed) == 1
-    assert missed.recall == pytest.approx(16 / 17)
+    assert missed.recall == pytest.approx((total - 1) / total)
     assert not missed.passed
 
     fewer_expected = run_eval.compare(conflicts, expected[1:])
     assert len(fewer_expected.false_positives) == 1
-    assert fewer_expected.precision == pytest.approx(16 / 17)
+    assert fewer_expected.precision == pytest.approx((total - 1) / total)
 
 
 def test_compare_reports_wrong_slip():
@@ -83,8 +85,30 @@ def test_compare_reports_wrong_slip():
     assert run_eval.compare(conflicts, expected).slip_mismatches
 
 
+def test_compare_reports_a_misread_drawing_value():
+    conflicts = run_eval.evaluate("csv").check_result
+    expected = run_eval.json.loads(run_eval.EXPECTED_PATH.read_text())["conflicts"]
+    index = next(i for i, item in enumerate(expected) if "expected_values" in item)
+    expected[index] = {**expected[index], "expected_values": {"design": "W99x1", "shop": None}}
+    report = run_eval.compare(conflicts, expected)
+    assert len(report.value_mismatches) == 1
+    assert not report.passed
+
+
+def test_sample_drawings_import_without_warnings():
+    assert run_eval.evaluate("csv").import_warnings == []
+
+
 def test_every_detected_conflict_cites_a_source_row():
-    bundle = build_snapshot(run_eval.load_files("csv"))
+    bundle = build_snapshot(run_eval.load_files("csv"), run_eval.load_drawings())
     for conflict in run_checkers(bundle.snapshot).conflicts:
         assert conflict.sources
         assert all(source.source_ref for source in conflict.sources), conflict.title
+
+
+def test_drawing_conflicts_point_at_a_place_on_a_page():
+    for conflict in run_eval.evaluate("csv").check_result.conflicts:
+        if conflict.rule_id.startswith("STL-"):
+            drawn = [s for s in conflict.sources if s.kind in ("design_member", "shop_member")]
+            assert drawn, conflict.title
+            assert all(s.document and s.page and s.bbox for s in drawn), conflict.title

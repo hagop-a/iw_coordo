@@ -10,7 +10,7 @@ from app.domain.enums import ConflictType
 from app.domain.records import UNASSIGNED_PARTY, ProjectSnapshot
 
 # Source kinds that are items a person works on, rather than links between items.
-ITEM_KINDS = {"activity", "submittal", "procurement_item"}
+ITEM_KINDS = {"activity", "submittal", "procurement_item", "design_member", "shop_member"}
 
 
 @dataclass(frozen=True)
@@ -21,14 +21,25 @@ class SourceRecord:
     external_id: str
     source_ref: str = ""
     name: str = ""
+    # Set for records read from a drawing, so a reviewer can be shown the spot on the page.
+    document: str = ""
+    page: int | None = None
+    bbox: tuple[float, float, float, float] | None = None
 
-    def to_dict(self) -> dict[str, str]:
-        return {
+    def to_dict(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
             "kind": self.kind,
             "external_id": self.external_id,
             "source_ref": self.source_ref,
             "name": self.name,
         }
+        if self.document:
+            data["document"] = self.document
+        if self.page is not None:
+            data["page"] = self.page
+        if self.bbox is not None:
+            data["bbox"] = list(self.bbox)
+        return data
 
 
 @dataclass(frozen=True)
