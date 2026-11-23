@@ -11,9 +11,11 @@ from app.domain.enums import (
     ActivityStatus,
     ActivityType,
     Discipline,
+    DrawingRole,
     RelationshipType,
     SubmittalStatus,
 )
+from app.domain.units import format_feet
 
 UNASSIGNED_PARTY = "Unassigned"
 
@@ -93,6 +95,69 @@ class ProcurementRecord:
     source_ref: str = ""
 
 
+# Page coordinates in points: x from the left edge, top from the top edge, as pdfplumber reports.
+BBox = tuple[float, float, float, float]
+
+
+@dataclass(frozen=True)
+class GridCoordinate:
+    """A position along one plan axis: a named grid line plus an offset in feet past it."""
+
+    grid: str
+    offset_ft: float = 0.0
+
+    def __str__(self) -> str:
+        if self.offset_ft == 0:
+            return self.grid
+        sign = "+" if self.offset_ft > 0 else "-"
+        return f"{self.grid}{sign}{format_feet(abs(self.offset_ft))}"
+
+
+@dataclass(frozen=True)
+class DrawingSheetRecord:
+    """One plan sheet read from a PDF, kept so that a sheet with no readable members is visible."""
+
+    document: str
+    page: int
+    sheet: str
+    role: DrawingRole
+    level: str | None
+    submittal_id: str | None = None
+    member_count: int = 0
+
+
+@dataclass(frozen=True)
+class DrawingMemberRecord:
+    """A steel member drawn on a plan, with what its labels and bill of materials say about it.
+
+    `line` is the grid position the member runs along; `start` and `end` are where it begins and
+    ends along that line. A member on grid line 2 from B to C has line 2, start B and end C.
+    """
+
+    external_id: str
+    role: DrawingRole
+    document: str
+    page: int
+    sheet: str
+    level: str
+    runs_along: str  # "x" for a member drawn left to right, "y" for one drawn bottom to top
+    line: GridCoordinate
+    start: GridCoordinate
+    end: GridCoordinate
+    size: str | None = None
+    # Inches. 0.0 means the drawing says there is none; None means the drawing does not say.
+    camber_in: float | None = None
+    tos_in: float | None = None
+    mark: str | None = None
+    submittal_id: str | None = None
+    bbox: BBox | None = None
+    source_ref: str = ""
+
+    @property
+    def location(self) -> str:
+        return f"{self.line}/{self.start}-{self.end}"
+
+
 @dataclass
 class ProjectSnapshot:
     """Everything a checker may read: one project's data, as of one data date."""
@@ -103,3 +168,5 @@ class ProjectSnapshot:
     gates: list[GateRecord] = field(default_factory=list)
     submittals: list[SubmittalRecord] = field(default_factory=list)
     procurement: list[ProcurementRecord] = field(default_factory=list)
+    drawing_sheets: list[DrawingSheetRecord] = field(default_factory=list)
+    drawing_members: list[DrawingMemberRecord] = field(default_factory=list)

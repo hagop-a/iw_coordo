@@ -53,6 +53,14 @@ class SubmittalStatus(StrEnum):
 class ConflictType(StrEnum):
     SEQUENCE = "sequence"
     PROCUREMENT = "procurement"
+    SHOP_DRAWING = "shop_drawing"
+
+
+class DrawingRole(StrEnum):
+    """Who a drawing speaks for: the design team's intent, or a fabricator's submittal."""
+
+    DESIGN = "design"
+    SHOP = "shop"
 
 
 class Severity(StrEnum):
