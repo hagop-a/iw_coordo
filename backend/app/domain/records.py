@@ -124,6 +124,7 @@ class DrawingSheetRecord:
     level: str | None
     submittal_id: str | None = None
     member_count: int = 0
+    revision: int | None = None  # The submittal revision in the title block, if it gives one.
 
 
 @dataclass(frozen=True)

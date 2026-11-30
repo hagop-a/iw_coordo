@@ -164,12 +164,15 @@ def test_sheet_without_a_level_is_an_error(tmp_path):
     assert any("no level found" in error.message for error in result.errors)
 
 
-def test_pages_without_a_grid_are_skipped_and_a_file_without_plans_is_an_error(tmp_path):
+def test_a_file_without_plans_is_one_warning_that_counts_the_reasons(tmp_path):
     cover = gen.Page()
     cover.text(300, 900, "COVER SHEET", size=20)
-    result = read(tmp_path, cover)
-    assert any("no grid lines" in warning.message for warning in result.warnings)
-    assert [error.message for error in result.errors] == ["no framing plan found in the file"]
+    result = read(tmp_path, cover, cover)
+    assert result.errors == []
+    assert [warning.message for warning in result.warnings] == [
+        "no framing or erection plan found, so the file was not checked "
+        "(2 pages: no grid lines with grid bubbles found)"
+    ]
 
 
 def test_cover_page_before_a_plan_is_skipped_quietly(tmp_path):
@@ -189,3 +192,72 @@ def test_unreadable_file_is_an_error():
 def test_page_problems_name_the_page(tmp_path):
     result = read(tmp_path, plan((BEAM_A, ["W16x26"]), scale=False))
     assert str(result.errors[0]).startswith("plan.pdf (page 1)")
+
+
+# Drawing conventions from other offices: title block fields, vertical labels, ordinal floors
+
+
+def rotated_text(page, x, y, value, size=8.0):
+    """Text that reads bottom to top, as CAD writes labels along vertical members."""
+    page.ops.append(f"BT /F1 {size:g} Tf 0 1 -1 0 {x:.2f} {y:.2f} Tm ({value}) Tj ET")
+
+
+def title_block_plan(*members, title="LEVEL 9 FRAMING / ERECTION PLAN - AREA A", notes=()):
+    """A plan whose title block puts each value on the line under its label."""
+    page = plan(*members, scale=False, title=title, sheet="0512-009")
+    for index, (label, value) in enumerate(
+        [("SCALE", '1/8" = 1\'-0"'), ("SUBMITTAL", "051200-01 Rev 2 Spec 05 12 00")]
+    ):
+        page.text(2000, 300 - 40 * index, label, size=8)
+        page.text(2000, 288 - 40 * index, value, size=9)
+    for index, note in enumerate(notes):
+        page.text(300, 1370 - 14 * index, note, size=9)
+    return page
+
+
+def test_title_block_fields_below_their_labels(tmp_path):
+    result = read(tmp_path, title_block_plan((BEAM_A, ["W16x26 B901"])))
+    assert result.errors == []
+    (sheet,) = result.sheets
+    assert (sheet.sheet, sheet.level, sheet.submittal_id, sheet.revision) == (
+        "0512-009", "9", "051200-01", 2,
+    )  # fmt: skip
+    assert members_by_id(result)["0512-009:B901"].size == "W16x26"
+
+
+def test_tos_note_with_periods_and_equals_sign(tmp_path):
+    note = "T.O.S. EL. = 14'-2 3/4\" U.N.O. (FIN. FLR 14'-8\")."
+    result = read(tmp_path, title_block_plan((BEAM_A, ["W16x26 B901"]), notes=[note]))
+    assert members_by_id(result)["0512-009:B901"].tos_in == 14 * 12 + 2.75
+
+
+def test_ordinal_floor_title_is_a_numbered_level(tmp_path):
+    page = plan((BEAM_A, ["W16x26"]), title="SECOND FLOOR FRAMING PLAN", sheet="S-102")
+    (sheet,) = read(tmp_path, page, role=DrawingRole.DESIGN).sheets
+    assert sheet.level == "2"
+
+
+def test_vertical_label_goes_to_the_vertical_member_beside_it(tmp_path):
+    girder = gen.Member("G", 30, 0, 30, 30, "W24x55")  # Runs up the page on grid 2.
+    beam = gen.Member("B", 0, 6, 30, 6, "W16x26")  # Runs straight through the girder's label.
+    page = plan((girder, []), (beam, ["W16x26 B9"]))
+    x, y = gen.to_page(30, 4)
+    rotated_text(page, x - 6, y, "W24x55 G9")
+    members = members_by_id(read(tmp_path, page))
+    assert (members["E-9:G9"].size, members["E-9:G9"].runs_along) == ("W24x55", "y")
+    assert members["E-9:B9"].size == "W16x26"
+
+
+def test_new_style_piece_mark_is_read(tmp_path):
+    result = read(tmp_path, plan((BEAM_A, ["W12x19 B3X1"])))
+    assert members_by_id(result)["E-9:B3X1"].size == "W12x19"
+
+
+def test_other_plans_on_the_grid_are_skipped_quietly_beside_a_framing_plan(tmp_path):
+    plumbing = plan(title="SECOND FLOOR PLUMBING PLAN", sheet="P-102")
+    result = read(tmp_path, plumbing, plan((BEAM_A, ["W16x26"])))
+    assert result.errors == [] and result.warnings == []
+    assert [sheet.page for sheet in result.sheets] == [2]
+    alone = read(tmp_path, plumbing)
+    assert alone.errors == []
+    assert "1 page: not titled as a framing or erection plan" in alone.warnings[0].message

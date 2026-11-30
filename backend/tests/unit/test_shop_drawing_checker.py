@@ -154,10 +154,31 @@ def test_member_drawn_a_few_inches_off_still_matches():
     assert run(design, shop).conflicts == []
 
 
-def test_member_moved_two_feet_is_missing_and_extra():
+# STL-06
+def test_member_moved_two_feet_is_one_location_conflict():
     design = [member(DESIGN, g("A", 15))]
     shop = [member(SHOP, g("A", 17), mark="4B2")]
-    assert rules(run(design, shop)) == ["STL-02", "STL-03"]
+    (conflict,) = run(design, shop).conflicts
+    assert conflict.rule_id == "STL-06"
+    assert conflict.facts["design_value"] == "A+15'/2-3"
+    assert conflict.facts["shop_value"] == "A+17'/2-3"
+    assert conflict.facts["shift"] == "2'-0\""
+    assert "2'-0\" from where S-104 shows it" in conflict.title
+    assert classify_severity("STL-06", None, facts=conflict.facts) == Severity.HIGH
+
+
+def test_moved_member_is_still_checked_for_size():
+    design = [member(DESIGN, g("A", 15), mark="B7")]
+    shop = [member(SHOP, g("A", 17), mark="B7", size="W16x26")]
+    assert rules(run(design, shop)) == ["STL-01", "STL-06"]
+
+
+def test_member_moved_too_far_or_unlike_is_missing_and_extra():
+    design = [member(DESIGN, g("A", 15))]
+    far = [member(SHOP, g("A", 21), mark="4B2")]
+    assert rules(run(design, far)) == ["STL-02", "STL-03"]
+    different_size = [member(SHOP, g("A", 17), mark="4B2", size="W12x14")]
+    assert rules(run(design, different_size)) == ["STL-02", "STL-03"]
 
 
 def test_members_running_different_ways_do_not_match():
@@ -186,6 +207,54 @@ def test_shop_level_without_a_design_plan_is_skipped():
     result = run([], [member(SHOP, mark="4B12")], sheet_list=sheets((SHOP, "4")))
     assert result.conflicts == []
     assert [(s.rule_id, s.item_id) for s in result.skipped] == [("STL-02", "level 4")]
+
+
+def shop_sheet(sheet, level="4", revision=None, document="shop.pdf", page=1):
+    return DrawingSheetRecord(document, page, sheet, SHOP, level, "S-03", 1, revision)
+
+
+def test_level_split_across_area_sheets_is_read_as_one_plan():
+    design = [member(DESIGN, g("B"), g("2"), g("3")), member(DESIGN, g("B"), g("5"), g("6"))]
+    girder = dict(runs_along="x", size="W24x55")
+    design.append(member(DESIGN, g("5"), g("A"), g("B"), **girder))
+    area_a = [member(SHOP, g("B"), g("2"), g("3"), mark="B1", sheet="E-4A")]
+    area_b = [member(SHOP, g("B"), g("5"), g("6"), mark="B2", sheet="E-4B")]
+    # The girder on the match line is drawn on both sheets; one copy has no size label.
+    area_a.append(member(SHOP, g("5"), g("A"), g("B"), mark="G1", sheet="E-4A", **girder))
+    area_b.append(
+        member(SHOP, g("5"), g("A"), g("B"), mark="G1", sheet="E-4B", runs_along="x", size=None)
+    )
+    sheet_list = [sheets((DESIGN, "4"))[0], shop_sheet("E-4A"), shop_sheet("E-4B", page=2)]
+    result = run(design, [*area_a, *area_b], sheet_list=sheet_list)
+    assert result.conflicts == []
+    assert result.skipped == []
+
+
+def test_copies_on_two_sheets_that_disagree_are_reported():
+    design = [member(DESIGN, g("5"), g("A"), g("B"), runs_along="x", size="W24x55")]
+    shop = [
+        member(SHOP, g("5"), g("A"), g("B"), mark="G1", sheet="E-4A", runs_along="x"),
+        member(SHOP, g("5"), g("A"), g("B"), mark="G1", sheet="E-4B", runs_along="x"),
+    ]
+    shop[0] = replace(shop[0], size="W24x55")
+    shop[1] = replace(shop[1], size="W21x44")
+    sheet_list = [sheets((DESIGN, "4"))[0], shop_sheet("E-4A"), shop_sheet("E-4B", page=2)]
+    # One copy matches the design; the other is reported, so the disagreement is not hidden.
+    assert rules(run(design, shop, sheet_list=sheet_list)) == ["STL-03"]
+
+
+def test_only_the_latest_revision_of_a_submittal_is_checked():
+    design = [member(DESIGN)]
+    rev0 = replace(member(SHOP, mark="4B12", size="W16x26"), document="rev0.pdf")
+    rev1 = replace(member(SHOP, mark="4B12"), document="rev1.pdf")
+    sheet_list = [
+        sheets((DESIGN, "4"))[0],
+        shop_sheet("E-4", revision=0, document="rev0.pdf"),
+        shop_sheet("E-4", revision=1, document="rev1.pdf"),
+    ]
+    result = run(design, [rev0, rev1], sheet_list=sheet_list)
+    assert result.conflicts == []
+    assert [(s.rule_id, s.item_id) for s in result.skipped] == [("STL-02", "rev0.pdf")]
 
 
 def test_shop_sheet_with_no_readable_members_is_skipped():

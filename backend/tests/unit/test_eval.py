@@ -55,7 +55,7 @@ def test_eval_covers_every_rule_and_relationship_type():
     expected = run_eval.json.loads(run_eval.EXPECTED_PATH.read_text())["conflicts"]
     assert {item["rule_id"] for item in expected} == {
         "SEQ-01", "SEQ-02", "SEQ-03", "SEQ-04", "PROC-01", "PROC-02", "PROC-03",
-        "STL-01", "STL-02", "STL-03", "STL-04", "STL-05",
+        "STL-01", "STL-02", "STL-03", "STL-04", "STL-05", "STL-06",
     }  # fmt: skip
     conflicts = run_eval.evaluate("csv").check_result.conflicts
     relationships = {c.facts["relationship"] for c in conflicts if c.rule_id == "SEQ-01"}

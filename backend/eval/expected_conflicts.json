@@ -170,6 +170,14 @@
       "expected_slip_days": null,
       "expected_values": {"design": "3/4\"", "shop": "none"},
       "scenario": "Level 4: the girder on grid 3 between C and D has its 3/4 in camber left off the bill of materials."
+    },
+    {
+      "id": "steel-infill-beam-moved-two-feet",
+      "rule_id": "STL-06",
+      "records": ["S-106:C+15'/2-3", "E-6:6B15", "S-03"],
+      "expected_slip_days": null,
+      "expected_values": {"design": "C+15'/2-3", "shop": "C+17'/2-3"},
+      "scenario": "Level 6: the infill beam in bay C-D between grids 2 and 3 is detailed 2 ft east of its design location, 17 ft past grid C instead of 15 ft."
     }
   ],
   "decoys": [

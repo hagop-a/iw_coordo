@@ -18,7 +18,8 @@
   "STL-02": "Design member missing from the shop drawings",
   "STL-03": "Shop drawing member not on the design drawings",
   "STL-04": "Top of steel differs from the design",
-  "STL-05": "Camber differs from the design"
+  "STL-05": "Camber differs from the design",
+  "STL-06": "Shop drawing places a member somewhere other than the design"
  },
  "activities": [
   {
@@ -3282,6 +3283,7 @@
     "level": "5",
     "location": "C+15'/3-4",
     "design_sheet": "S-105",
+    "design_mark": null,
     "shop_sheet": "E-5",
     "attribute": "member",
     "design_value": "W16x31",
@@ -3637,6 +3639,120 @@
    "slip_days": null,
    "latest_feasible_date": null,
    "blocking_action": "Return S-03 for correction: 4G11 needs 3/4\" camber per S-104.",
+   "parties": [
+    "Keystone Structural Engineers"
+   ],
+   "activity_ids": [
+    "A1080"
+   ],
+   "downstream_ids": [
+    "A1090",
+    "A1110",
+    "A1120",
+    "A1130",
+    "A1605",
+    "A1210",
+    "A1310",
+    "A1320",
+    "A1330",
+    "A1340",
+    "A1410",
+    "A1510",
+    "A1620",
+    "A1800",
+    "A1220",
+    "A1250",
+    "A1880",
+    "A1350",
+    "A1140",
+    "A1420",
+    "A1520",
+    "A1610",
+    "A1630",
+    "A1700",
+    "A1870",
+    "A1230",
+    "A1820",
+    "A1240",
+    "A1260",
+    "A1530",
+    "A1710",
+    "A1640",
+    "A1810",
+    "A1920",
+    "A1370",
+    "A1830",
+    "A1360",
+    "A1720",
+    "A1840",
+    "A1900",
+    "A1850",
+    "A1910",
+    "A1860",
+    "A1930",
+    "A1940",
+    "A1950",
+    "A1960"
+   ]
+  },
+  {
+   "id": "dd584f1f4102",
+   "rule_id": "STL-06",
+   "rule": "Shop drawing places a member somewhere other than the design",
+   "type": "shop_drawing",
+   "severity": "high",
+   "title": "Level 6 C+15'/2-3: 6B15 is detailed at C+17'/2-3, 2'-0\" from where S-106 shows it",
+   "facts": {
+    "submittal": "S-03",
+    "level": "6",
+    "location": "C+15'/2-3",
+    "design_sheet": "S-106",
+    "shop_sheet": "E-6",
+    "shop_mark": "6B15",
+    "attribute": "location",
+    "design_value": "C+15'/2-3",
+    "shop_value": "C+17'/2-3",
+    "shift": "2'-0\""
+   },
+   "sources": [
+    {
+     "kind": "design_member",
+     "external_id": "S-106:C+15'/2-3",
+     "source_ref": "structural_framing_plans_S-104_to_S-106.pdf:page 3 (sheet S-106)",
+     "name": "W16x31 at C+15'/2-3",
+     "document": "structural_framing_plans_S-104_to_S-106.pdf",
+     "page": 3,
+     "bbox": [
+      975.0,
+      768.0,
+      1035.2,
+      1038.0
+     ]
+    },
+    {
+     "kind": "shop_member",
+     "external_id": "E-6:6B15",
+     "source_ref": "S-03_steel_shop_drawings_L4-L6.pdf:page 3 (sheet E-6)",
+     "name": "6B15 W16x31 at C+17'/2-3",
+     "document": "S-03_steel_shop_drawings_L4-L6.pdf",
+     "page": 3,
+     "bbox": [
+      993.0,
+      768.0,
+      1017.7,
+      1038.0
+     ]
+    },
+    {
+     "kind": "submittal",
+     "external_id": "S-03",
+     "source_ref": "submittals.csv:row 3",
+     "name": "Structural steel L4-L6 shop drawings"
+    }
+   ],
+   "slip_days": null,
+   "latest_feasible_date": null,
+   "blocking_action": "Return S-03 for correction: locate 6B15 at C+15'/2-3 per S-106, unless the engineer of record accepts the new location in writing.",
    "parties": [
     "Keystone Structural Engineers"
    ],

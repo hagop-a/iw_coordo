@@ -9,8 +9,15 @@ layer and is reported as unreadable rather than guessed at.
 ASSUMPTION: a member is drawn as one solid straight line at least MEMBER_MIN_LINEWIDTH points
 wide. Grid lines are dashed or thinner.
 ASSUMPTION: grid bubbles are circles with the grid name inside, on the extension of the grid line.
-ASSUMPTION: each plan states its scale in a note such as SCALE: 1/8" = 1'-0".
-ASSUMPTION: a label belongs to the nearest member within LABEL_MAX_GAP points of it.
+ASSUMPTION: each plan states its scale in a note such as SCALE: 1/8" = 1'-0", or in a title block
+field labeled SCALE with the value on the line below.
+ASSUMPTION: a page is a framing plan only if its title names a framing or erection plan. Other
+plans drawn on the same grid (architectural, MEP, anchor bolt, deck layout) are not read.
+ASSUMPTION: a label belongs to the nearest member within LABEL_MAX_GAP points of it. Text written
+vertically runs along its member, so it can only label a member drawn vertically. Horizontal text
+can label either, because vertical members are often labeled with horizontal text beside them.
+ASSUMPTION: floors named by ordinal ("SECOND FLOOR FRAMING PLAN") are the numbered levels, so a
+design plan titled that way pairs with shop plans titled "LEVEL 2".
 ASSUMPTION: where sizes are labeled on the plan, a member with no camber label has no camber, as
 the sample general notes state. Projects whose notes say otherwise need this revisited.
 """
@@ -18,7 +25,7 @@ the sample general notes state. Projects whose notes say otherwise need this rev
 import io
 import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 
 import pdfplumber
@@ -41,14 +48,26 @@ BUBBLE_MIN, BUBBLE_MAX = 16.0, 72.0
 MIN_MEMBER_FT = 1.0
 
 GRID_NAME = re.compile(r"^(?:[A-Z]{1,2}|\d{1,2})(?:\.\d)?$")
-SHEET_NUMBER = re.compile(r"^[A-Z]{1,3}-?\d{1,4}(?:\.\d{1,2})?$")
-MARK = re.compile(r"^\d*[A-Z]{1,3}\d+[A-Z]?$")
+# Design sheets such as S-104, and fabricator sheets numbered by spec section such as 0512-005.
+SHEET_NUMBER = re.compile(r"^(?:[A-Z]{1,3}-?\d{1,4}(?:\.\d{1,2})?|\d{2,4}-\d{2,4})$")
+# Piece marks such as 4B12, G205 or B3X1.
+MARK = re.compile(r"^\d*[A-Z]{1,3}\d+(?:[A-Z]\d*)?$")
 ELEVATION = r"-?\d+'(?:\s*-?\s*\d+(?:\s+\d+/\d+)?\")?"
-SCALE = re.compile(r"SCALE\s*:?\s*(?P<paper>\d+\s+\d+/\d+|\d+/\d+|\d+)\s*\"\s*=\s*1\s*'\s*-?\s*0")
-LEVEL = re.compile(r"\bLEVEL\s+(?P<level>\d{1,3}|[A-Z]{1,2}\d?)\b|\b(?P<roof>ROOF)\s+FRAMING\b")
-SUBMITTAL = re.compile(r"\bSUBMITTAL\s+(?:NO\.?\s*)?(?P<id>[A-Z]{1,3}-?\d{1,4})\b")
+SCALE_VALUE = r"(?P<paper>\d+\s+\d+/\d+|\d+/\d+|\d+)\s*\"\s*=\s*1\s*'\s*-?\s*0"
+SCALE = re.compile(rf"SCALE\s*:?\s*{SCALE_VALUE}")
+SCALE_FIELD = re.compile(rf"^{SCALE_VALUE}")
+ORDINALS = ("FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "EIGHTH", "NINTH")
+LEVEL = re.compile(
+    r"\bLEVEL\s+(?P<level>\d{1,3}|[A-Z]{1,2}\d?)\b|\b(?P<roof>ROOF)\s+FRAMING\b"
+    rf"|\b(?P<ordinal>{'|'.join(ORDINALS)})\s+FLOOR\b"
+)
+FRAMING_TITLE = re.compile(r"\b(?:FRAMING|ERECTION)\b")
+# Submittal numbers such as S-03, or a spec section and sequence such as 051200-01.
+SUBMITTAL_ID = r"(?P<id>\d{6}-\d{2}|[A-Z]{1,3}-?\d{1,4})\b(?:\s+(?i:rev)\.?\s*(?P<rev>\d+))?"
+SUBMITTAL = re.compile(rf"\bSUBMITTAL\s+(?:NO\.?\s*)?{SUBMITTAL_ID}")
+SUBMITTAL_FIELD = re.compile(rf"^{SUBMITTAL_ID}")
 DEFAULT_TOS = re.compile(
-    rf"(?:TOP OF STEEL|\bTOS\b).*?\bEL(?:EV)?\.?\s*(?P<value>{ELEVATION})\s*"
+    rf"(?:TOP OF STEEL|\bTOS\b|\bT\.O\.S\.).*?\bEL(?:EV)?\.?\s*=?\s*(?P<value>{ELEVATION})\s*"
     r"(?:UNLESS NOTED OTHERWISE|U\.?N\.?O\.?)"
 )
 LABEL_TOS = re.compile(rf"\bT\.?O\.?S\.?\s*(?:EL\.?)?\s*=?\s*(?P<value>{ELEVATION})")
@@ -75,6 +94,9 @@ class DrawingFile:
 @dataclass
 class DrawingParseResult(ParseResult[DrawingMemberRecord]):
     sheets: list[DrawingSheetRecord] = field(default_factory=list)
+    # Pages that are not framing plans. Reported only when the file has no framing plan at all,
+    # because a drawing set is mostly other sheets.
+    skipped_pages: list[RowError] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -85,6 +107,7 @@ class TextLine:
     top: float
     bottom: float
     size: float
+    vertical: bool = False
 
     @property
     def bbox(self) -> BBox:
@@ -144,6 +167,10 @@ class PageContext:
     def fail(self, message: str) -> None:
         self.result.errors.append(RowError(self.file.filename, 0, None, message, page=self.page))
 
+    def skip(self, message: str) -> None:
+        row = RowError(self.file.filename, 0, None, message, page=self.page)
+        self.result.skipped_pages.append(row)
+
 
 def parse_drawing_pdf(file: DrawingFile) -> DrawingParseResult:
     result = DrawingParseResult()
@@ -156,12 +183,22 @@ def parse_drawing_pdf(file: DrawingFile) -> DrawingParseResult:
         for number, page in enumerate(pdf.pages, start=1):
             _read_page(page, number, file, result)
     if not result.sheets and not result.errors:
-        result.errors.append(RowError(file.filename, 0, None, "no framing plan found in the file"))
+        # A drawing set is mostly other trades' sheets, so this is a note, not a failure. The
+        # reasons are counted so a steel set that should have been read can be diagnosed.
+        reasons = Counter(row.message.split(",")[0] for row in result.skipped_pages)
+        summary = "; ".join(
+            f"{count} page{'s' * (count != 1)}: {reason}" for reason, count in reasons.items()
+        )
+        message = "no framing or erection plan found, so the file was not checked"
+        result.warnings.append(
+            RowError(file.filename, 0, None, f"{message} ({summary})" if summary else message)
+        )
     return result
 
 
 def _read_page(page, number: int, file: DrawingFile, result: DrawingParseResult) -> None:
-    words = page.extract_words(extra_attrs=["size"])
+    # Rotated text comes back a character at a time; it is rebuilt by _vertical_lines.
+    words = [w for w in page.extract_words(extra_attrs=["size", "upright"]) if w["upright"]]
     context = PageContext(file, number, f"page {number}", result)
     if not words:
         context.warn("no text layer, so the page was not read (scanned drawings are not supported)")
@@ -169,15 +206,19 @@ def _read_page(page, number: int, file: DrawingFile, result: DrawingParseResult)
     lines = _text_lines(words)
     grid = _find_grid(page, words)
     if grid is None:
-        context.warn("no grid lines with grid bubbles found, so the page was not read as a plan")
+        context.skip("no grid lines with grid bubbles found, so the page was not read as a plan")
         return
+    if not any(FRAMING_TITLE.search(line.text) for line in lines):
+        context.skip("not titled as a framing or erection plan, so the page was not read")
+        return
+    lines += _vertical_lines(page.chars)
     context.sheet = _find_sheet_number(words) or context.sheet
     points_per_foot = _find_scale(lines)
     if points_per_foot is None:
         context.fail('no drawing scale found; expected a note such as SCALE: 1/8" = 1\'-0"')
         return
     level = _find_level(lines)
-    submittal_id = _first_match(SUBMITTAL, lines, "id")
+    submittal_id, revision = _find_submittal(lines)
     default_tos = _first_match(DEFAULT_TOS, lines, "value")
     default_tos_in = parse_length(default_tos) if default_tos else None
 
@@ -218,6 +259,7 @@ def _read_page(page, number: int, file: DrawingFile, result: DrawingParseResult)
             level=level,
             submittal_id=submittal_id,
             member_count=len(members),
+            revision=revision,
         )
     )
 
@@ -252,6 +294,42 @@ def _text_lines(words: list[dict]) -> list[TextLine]:
     ]
 
 
+def _vertical_lines(chars: list[dict]) -> list[TextLine]:
+    """Rebuild text written up or down the page, which pdfplumber returns a character at a time."""
+    columns: dict[tuple[int, bool], list[dict]] = defaultdict(list)
+    for char in chars:
+        if not char.get("upright", True):
+            # The text matrix's second entry is positive for text that reads bottom to top.
+            columns[(round(char["x0"]), char["matrix"][1] > 0)].append(char)
+    lines = []
+    for (_, upward), column in columns.items():
+        column.sort(key=lambda char: -char["bottom"] if upward else char["top"])
+        group: list[dict] = []
+        for char in [*column, None]:
+            if group and (char is None or _char_gap(group[-1], char, upward) > 0.5 * char["size"]):
+                text = "".join(member["text"] for member in group).strip()
+                if text:
+                    lines.append(
+                        TextLine(
+                            text=text,
+                            x0=min(member["x0"] for member in group),
+                            x1=max(member["x1"] for member in group),
+                            top=min(member["top"] for member in group),
+                            bottom=max(member["bottom"] for member in group),
+                            size=max(member["size"] for member in group),
+                            vertical=True,
+                        )
+                    )
+                group = []
+            if char is not None:
+                group.append(char)
+    return lines
+
+
+def _char_gap(previous: dict, char: dict, upward: bool) -> float:
+    return previous["top"] - char["bottom"] if upward else char["top"] - previous["bottom"]
+
+
 def _first_match(pattern: re.Pattern, lines: list[TextLine], group: str) -> str | None:
     for line in lines:
         match = pattern.search(line.text)
@@ -260,10 +338,41 @@ def _first_match(pattern: re.Pattern, lines: list[TextLine], group: str) -> str 
     return None
 
 
+def _field_below(label: str, lines: list[TextLine]) -> TextLine | None:
+    """A title block value written on the line just below its label, such as SCALE."""
+    heading_pattern = re.compile(rf"^{label}\b")
+    for heading in lines:
+        if heading.vertical or not heading_pattern.match(heading.text):
+            continue
+        below = [
+            line
+            for line in lines
+            if not line.vertical
+            and 0 <= line.top - heading.bottom <= 2 * heading.size
+            and abs(line.x0 - heading.x0) <= 2 * heading.size
+        ]
+        if below:
+            return min(below, key=lambda line: line.top)
+    return None
+
+
 def _find_scale(lines: list[TextLine]) -> float | None:
     paper = _first_match(SCALE, lines, "paper")
+    if paper is None and (field := _field_below("SCALE", lines)):
+        match = SCALE_FIELD.match(field.text)
+        paper = match["paper"] if match else None
     paper_inches = parse_length(paper + '"') if paper else None
     return paper_inches * 72 if paper_inches else None
+
+
+def _find_submittal(lines: list[TextLine]) -> tuple[str | None, int | None]:
+    """The submittal number and revision from the title block."""
+    match = next((m for line in lines if (m := SUBMITTAL.search(line.text))), None)
+    if match is None and (field := _field_below("SUBMITTAL", lines)):
+        match = SUBMITTAL_FIELD.match(field.text)
+    if match is None:
+        return None, None
+    return match["id"], int(match["rev"]) if match["rev"] else None
 
 
 def _find_level(lines: list[TextLine]) -> str | None:
@@ -271,6 +380,8 @@ def _find_level(lines: list[TextLine]) -> str | None:
     for line in sorted(lines, key=lambda line: -line.size):
         match = LEVEL.search(line.text)
         if match:
+            if match["ordinal"]:
+                return str(ORDINALS.index(match["ordinal"]) + 1)
             return match["level"] or match["roof"]
     return None
 
@@ -415,9 +526,10 @@ def _assign_labels(
     assigned: dict[Segment, list[LabelFacts]] = {}
     for line in labels:
         facts = _label_facts(line, bom_marks)
-        if facts.empty or not segments:
+        candidates = [s for s in segments if s.vertical] if line.vertical else segments
+        if facts.empty or not candidates:
             continue
-        ranked = sorted(segments, key=lambda segment: segment.distance_to(line))
+        ranked = sorted(candidates, key=lambda segment: segment.distance_to(line))
         nearest = ranked[0].distance_to(line)
         if nearest > LABEL_MAX_GAP:
             context.warn(f"label '{line.text}' is not next to any member, so it was ignored")

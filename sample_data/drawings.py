@@ -158,6 +158,8 @@ def shop_members(level: str) -> list[Member]:
         change("3/C-D", size="W24x62")
         # Seeded: TOS six inches low on an interior girder.
         change("2/B-C", tos=LEVEL_TOS["6"] - 6)
+        # Seeded: an infill beam detailed 2 ft east of its design location.
+        change("C+15'/2-3", x1=77, x2=77)
     return members
 
 

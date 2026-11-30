@@ -33,7 +33,8 @@ def classify_severity(
 def _shop_drawing_severity(rule_id: str, facts: dict) -> Severity:
     if rule_id == "STL-01":
         return Severity.MEDIUM if facts.get("weight_change") == "heavier" else Severity.HIGH
-    if rule_id == "STL-02":
+    if rule_id in ("STL-02", "STL-06"):
+        # A missing or misplaced member changes what is erected and where its connections go.
         return Severity.HIGH
     if rule_id == "STL-04":
         difference = abs(facts.get("difference_in") or 0)

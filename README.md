@@ -47,9 +47,13 @@ My Project/
   gates.csv
   submittals.csv
   procurement.csv
-  design/*.pdf            the engineer's framing plans
-  shop/*.pdf              the fabricator's erection drawings
+  design/*.pdf            the engineer's drawings (design_drawings/ also works)
+  shop/*.pdf              the fabricators' shop drawings (shop_drawings/ also works)
 ```
+
+Whole drawing sets can go in as they are. Only sheets titled as framing or erection plans are
+read; other sheets and other trades' sets are noted once per file in the import report. When a
+shop drawing submittal has several revisions, only the latest is checked.
 
 The CSV columns are listed under Input files below. Then export it and refresh the browser:
 
@@ -123,6 +127,7 @@ Claude, so treat it as a stopgap. Set `LLM_FALLBACK_PROVIDERS=` (empty) to turn 
 | STL-03 | A member on the shop drawings is not on the design framing plan |
 | STL-04 | A member's top of steel elevation differs from the design by more than 1/16 in |
 | STL-05 | A member's camber differs from the design by more than 1/16 in |
+| STL-06 | A shop drawing places a member up to 5 ft from its design location on the same grid line |
 
 Same-day boundaries are allowed, such as starting the day a predecessor finishes. All durations
 and slips are calendar days for now. See `ASSUMPTION:` comments in `backend/app` for the details.
@@ -170,12 +175,17 @@ marks missing from the bill of materials, and similar problems are reported as w
 `sample_data/generate.py` builds the fictional Cedar Point Office Building: 63 activities,
 15 submittals, and 8 long-lead items. `sample_data/drawings.py` adds framing plans for levels 4
 to 6 and the fabricator's erection drawings for submittal S-03, in `sample_data/documents/`.
-Together they seed 23 conflicts across all twelve rules, listed by hand in
+Together they seed 24 conflicts across all thirteen rules, listed by hand in
 `backend/eval/expected_conflicts.json`, plus near-miss decoys that must not be flagged.
 
 `run_eval.py` reports precision, recall, misses, false positives, slip mismatches, and drawing
 values read wrong. Add `--show-conflicts` to list every conflict found. A perfect score means
 the rules still detect these scenarios. Because the same author wrote the rules, the drawings,
 and the scenarios, it does not establish accuracy on real project data or real drawings.
+
+`run_drawing_eval.py` scores the steel rules against drawings and an answer key that someone else
+wrote, kept outside the repository. Give it the design PDFs, a shop set with planted
+discrepancies, the answer key CSV, and optionally the same shop set without them, which must
+produce no conflicts. Its docstring lists the answer key's columns.
 
 See [CLAUDE.md](CLAUDE.md) for architecture and conventions.

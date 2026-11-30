@@ -69,6 +69,7 @@ RULES = {
     "STL-03": "Shop drawing member not on the design drawings",
     "STL-04": "Top of steel differs from the design",
     "STL-05": "Camber differs from the design",
+    "STL-06": "Shop drawing places a member somewhere other than the design",
 }
 
 
@@ -94,7 +95,8 @@ def related_activities(snapshot: ProjectSnapshot, sources) -> set[str]:
 
 def find_project_files(folder: Path) -> tuple[dict, list[DrawingFile], dict[str, Path]]:
     """Files by name: a .xer schedule or activities.csv and dependencies.csv, the other CSVs,
-    and drawing PDFs under design/ and shop/. Anything missing is simply left out."""
+    and drawing PDFs under design/ and shop/ (or design_drawings/ and shop_drawings/). Anything
+    missing is simply left out."""
     files = {}
     xer = sorted(folder.glob("*.xer"))
     if xer:
@@ -104,7 +106,11 @@ def find_project_files(folder: Path) -> tuple[dict, list[DrawingFile], dict[str,
             files[kind] = (name, (folder / name).read_bytes())
     drawings, paths = [], {}
     for role in DrawingRole:
-        for pdf in sorted((folder / role.value).glob("*.pdf")):
+        pdfs = [
+            *(folder / role.value).glob("*.pdf"),
+            *(folder / f"{role.value}_drawings").glob("*.pdf"),
+        ]
+        for pdf in sorted(pdfs):
             drawings.append(DrawingFile(role, pdf.name, pdf.read_bytes()))
             paths[pdf.name] = pdf
     return files, drawings, paths
