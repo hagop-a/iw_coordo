@@ -34,10 +34,13 @@ services:
       REDIS_URL: redis://redis:6379/0
       STORAGE_DIR: /data/storage
       OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # The assistant explains the same exported findings the web app shows.
+      AI_PROJECT_DATA_DIR: /data/project
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - storage:/data/storage
+      - ./frontend/src/data:/data/project:ro
     ports:
       - "8000:8000"
     depends_on:

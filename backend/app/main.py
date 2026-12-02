@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from redis import Redis
 from sqlalchemy import text
 
+from app.api import assistant
 from app.core.config import get_settings
 from app.core.db import get_engine
 
@@ -13,6 +14,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(assistant.router)
 
 
 def _check_database() -> bool:

@@ -14,6 +14,11 @@ const NAV = [
   { href: "/submittals", label: "Submittals", icon: "M7 3h7l5 5v13H7zM14 3v5h5" },
   { href: "/procurement", label: "Procurement", icon: "M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7" },
   { href: "/issues", label: "Issues", icon: "M12 3l9 16H3zM12 10v4M12 17v.5" },
+  {
+    href: "/assistant",
+    label: "Ask Coordo",
+    icon: "M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z",
+  },
 ];
 
 function Icon({ path }: { path: string }) {
@@ -73,6 +78,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <div className="mt-auto px-5 py-4 text-[11px] leading-relaxed text-slate-500">
           Findings come from deterministic rules. Every one cites its source records and drawings.
+          The AI explains them and never computes dates or values.
         </div>
       </aside>
 

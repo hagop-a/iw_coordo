@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { AssistantChat } from "@/components/assistant/AssistantChat";
 import { Card, cx, PageHeader, Segmented, SeverityPill } from "@/components/ui";
 import { activityById, bySeverity, CATEGORY_LABEL, data, fmtDate, SEVERITY_ORDER } from "@/lib/data";
 import type { Conflict, Severity } from "@/lib/types";
@@ -169,6 +170,9 @@ function IssueBody({ issue }: { issue: Conflict }) {
         {issue.downstream_ids.length > 0 && (
           <p className="mt-3 text-xs text-slate-500">{issue.downstream_ids.length} activities downstream.</p>
         )}
+      </div>
+      <div className="border-t border-indigo-100 pt-4 md:col-span-3">
+        <AssistantChat key={issue.id} issueId={issue.id} variant="inline" />
       </div>
     </div>
   );

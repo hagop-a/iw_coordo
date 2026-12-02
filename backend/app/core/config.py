@@ -9,7 +9,10 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://coordo:coordo@localhost:5432/coordo"
     redis_url: str = "redis://localhost:6379/0"
     storage_dir: str = "./storage_data"
-    cors_origins: list[str] = ["http://localhost:3000"]
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    # Folder holding the exported project data the assistant explains (project.json, else
+    # sample.json). Empty means frontend/src/data in this repository.
+    ai_project_data_dir: str = ""
 
     # The primary provider, then a comma-separated list of fallbacks tried in order when the
     # primary is unavailable. Set LLM_FALLBACK_PROVIDERS to an empty string to disable fallback.
@@ -29,6 +32,9 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen3.5:4b"
     ollama_timeout_seconds: float = 300.0
     ollama_disable_thinking: bool = True
+    # Ollama's default context window is a few thousand tokens and silently truncates longer
+    # prompts. The assistant sends a whole project's findings, about 10k to 15k tokens.
+    ollama_num_ctx: int = 32768
 
 
 @lru_cache

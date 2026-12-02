@@ -81,6 +81,28 @@ python3.12 -m venv .venv
 .venv/bin/python eval/run_eval.py
 ```
 
+## Ask Coordo: the AI assistant
+
+The **Ask Coordo** page answers questions about the project's issues, and every issue on the
+Issues and Shop drawings pages has an **Explain with AI** button with follow-up questions. The
+assistant explains what the rule engine found. It does not find issues, and it does not calculate:
+
+- It reads the engine's exported findings for the project shown (`project.json`, else
+  `sample.json`, in `frontend/src/data`; set `AI_PROJECT_DATA_DIR` to read another folder).
+- Every answer cites the issues and records it relies on, and names the model that wrote it.
+- Before an answer is shown, code checks it: a date or day count that is not in the engine's
+  findings, or a citation to an issue or record that does not exist, sends it back for one
+  correction. An answer that fails twice is not shown.
+
+The assistant needs the API running next to the web app, and Claude or a local model:
+
+```bash
+cd backend && .venv/bin/uvicorn app.main:app --reload   # API on :8000
+cd frontend && npm run dev                               # web on :3000
+```
+
+The routes are `POST /ai/chat` and `GET /ai/status`; see http://localhost:8000/docs.
+
 ## AI providers and the local fallback
 
 All LLM calls go through `backend/app/ai/llm_service.py`. Claude is tried first. If Claude is

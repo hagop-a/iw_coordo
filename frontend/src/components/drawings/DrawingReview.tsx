@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { AssistantChat } from "@/components/assistant/AssistantChat";
 import { DrawingCrop, SheetViewer } from "@/components/drawings/DrawingCrop";
 import { Card, cx, PageHeader, SeverityPill } from "@/components/ui";
 import { activityById, bySeverity, data, fmtLongDate, sheetOf } from "@/lib/data";
@@ -208,6 +209,10 @@ function IssueDetail({ issue }: { issue: Conflict }) {
             <Value label={attribute} value="" heading />
             <Value label="Design" value={issue.facts.design_value} tone="design" />
             <Value label="Shop drawing" value={issue.facts.shop_value} tone="shop" />
+          </div>
+
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <AssistantChat key={issue.id} issueId={issue.id} variant="inline" />
           </div>
         </div>
       </Card>

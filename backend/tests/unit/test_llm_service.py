@@ -224,6 +224,7 @@ def test_ollama_request_sends_schema_and_disables_thinking():
     assert body["format"]["required"] == ["explanation", "cited_sources"]
     assert body["think"] is False
     assert body["stream"] is False
+    assert body["options"]["num_ctx"] == 32768
 
 
 def test_thinking_flag_can_be_left_to_the_model():

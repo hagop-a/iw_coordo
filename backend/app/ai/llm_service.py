@@ -187,6 +187,7 @@ class OllamaProvider:
         self.model = settings.ollama_model
         self.base_url = settings.ollama_base_url.rstrip("/")
         self.disable_thinking = settings.ollama_disable_thinking
+        self.num_ctx = settings.ollama_num_ctx
         self._client = client or httpx.Client(timeout=settings.ollama_timeout_seconds)
 
     def complete_json(self, system: str, prompt: str, schema: dict[str, Any]) -> str:
@@ -198,7 +199,7 @@ class OllamaProvider:
             ],
             "format": schema,
             "stream": False,
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "num_ctx": self.num_ctx},
         }
         if self.disable_thinking:
             # Reasoning models otherwise spend most of their time thinking before the JSON.
