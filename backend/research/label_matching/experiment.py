@@ -59,7 +59,10 @@ def load_split(split: str, root: Path = DATA) -> list[tuple[Sheet, dict]]:
 def score(sheet: Sheet, answers: dict, matches: dict) -> dict:
     """Counts over size labels that belong to a beam, plus labels matched that belong to none."""
     counts = {"correct": 0, "wrong": 0, "unmatched": 0, "false_match": 0}
+    unclear = set(answers.get("_unclear", []))  # hand-marked as undecidable: left out
     for label in sheet.labels:
+        if label.id in unclear:
+            continue
         truth = answers.get(label.id)
         guess = matches.get(label.id)
         if truth is None:
@@ -84,8 +87,10 @@ def summarize(per_sheet: list[dict], rng_seed: int = 0, draws: int = 1000) -> di
             totals[key] += value
     n = totals["correct"] + totals["wrong"] + totals["unmatched"]
     rng = np.random.default_rng(rng_seed)
-    correct = np.array([c["correct"] for c in per_sheet])
-    sizes = np.array([c["correct"] + c["wrong"] + c["unmatched"] for c in per_sheet])
+    correct = np.array([c.get("correct", 0) for c in per_sheet])
+    sizes = np.array(
+        [c.get("correct", 0) + c.get("wrong", 0) + c.get("unmatched", 0) for c in per_sheet]
+    )
     samples = []
     for _ in range(draws):
         pick = rng.integers(0, len(per_sheet), len(per_sheet))

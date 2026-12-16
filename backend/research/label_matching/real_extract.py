@@ -46,6 +46,22 @@ REAL_SHEETS = {
         # The lower wing of Zone E, grid lines 11 to 20.
         "region": [1332, 972, 2070, 1854],
     },
+    "real_osu_medical_p10": {
+        "pdf": "osu_medical.pdf",
+        "page": 10,
+        "beam_widths": [1.92],
+        # Grid lines E to C, rows 4 to 1.
+        "region": [400, 500, 990, 1380],
+    },
+    "real_woodbridge_hs_p40": {
+        "pdf": "woodbridge_hs.pdf",
+        "page": 40,
+        "beam_widths": [1.8],
+        # Like New Smith, members along one line are separated by 7-10 point breaks.
+        "join_gap": 3.0,
+        # The angled wing on the right of Area C.
+        "region": [1790, 250, 2340, 1150],
+    },
 }
 MIN_BEAM = 24.0  # points; shorter strokes are symbols, not beams
 JOIN_GAP = 8.0  # collinear beam pieces closer than this are one beam
@@ -59,7 +75,8 @@ def _segments(page, widths: list[float]):
         for item in drawing["items"]:
             if item[0] != "l":
                 continue
-            a, b = item[1], item[2]
+            # Into the page as displayed (a no-op on pages that are not rotated).
+            a, b = item[1] * page.rotation_matrix, item[2] * page.rotation_matrix
             segment = (a.x, a.y, b.x, b.y)
             if any(abs(width - w) < 0.01 for w in widths):
                 beams.append(segment)
@@ -140,11 +157,13 @@ def extract(sheet_id: str, spec: dict) -> Sheet:
             content = " ".join(content.split())
             if not content:
                 continue
-            box = tuple(line["bbox"])
+            box = tuple(pymupdf.Rect(line["bbox"]) * page.rotation_matrix)
             cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
             if not (region[0] <= cx <= region[2] and region[1] <= cy <= region[3]):
                 continue
-            dx, dy = line["dir"]
+            turned = pymupdf.Point(line["dir"]) * page.rotation_matrix
+            origin = pymupdf.Point(0, 0) * page.rotation_matrix
+            dx, dy = turned.x - origin.x, turned.y - origin.y
             angle = round(math.degrees(math.atan2(-dy, dx))) % 180
             size = max(span["size"] for span in line["spans"])
             key = (content, tuple(round(v, 1) for v in box))

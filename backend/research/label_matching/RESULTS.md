@@ -11,9 +11,12 @@ beams more reliably than hand-written rules or general-purpose LLMs?
 
 **Short answer: no, not this model.** A gradient-boosted pair scorer trained on five generated
 label styles is perfect on those styles. On three held-out styles it falls behind a simple
-sheet-pattern rule, and on two real framing plans it does worst of all methods. An
-off-the-shelf LLM given the same coordinates as text beat every method on every test set.
-Coordo's current rule (nearest beam within 20 points) is the weakest except on the real sheets.
+sheet-pattern rule, and on four real framing plans it does worst of all methods. Hiding each
+style family in turn shows why: it handles new positions, spacing and offsets, but collapses
+when labels sit on the other side of the beam or text runs across it, which real drafters do.
+A frozen DINOv2 image model did worse still. An off-the-shelf LLM given the same coordinates
+as text beat every method on every test set. Coordo's current rule (nearest beam within 20
+points) is the weakest on generated sheets and third from last on real ones.
 
 ## Why the problem is real (pilot, `pilot.py`)
 
@@ -69,19 +72,27 @@ Figures: `results/figures/fig_problem.png` (easy and hard sheet with Rule 1's ma
 
 ## Table 2: real sheets (`real_extract.py`, `real_eval.py`, `results/real.md`)
 
-Two public framing plans; a test region was fixed on each before any method ran, and every size
-label inside it was marked by hand: NIST office (NIST GCR 21-917-48v1A, p.30, grid 1-3) and New
-Smith Middle School (bid package 03A, p.17, Zone E lower wing). 102 size labels, none unclear.
-The model was frozen before marking. *Case study.*
+Four public framing plans; a test region was fixed on each before any method ran, and every
+size label inside it was marked by hand: NIST office (NIST GCR 21-917-48v1A, p.30, grid 1-3),
+New Smith Middle School (bid package 03A, p.17, Zone E lower wing), OSU College of Osteopathic
+Medicine (S1.21, p.10, grid E-C) and Woodbridge High School (S11-05C, p.40, the angled wing).
+183 labels scored. 19 were left out as unclear, nearly all because their beam is drawn in
+another stroke width and was not extracted; each is noted in the answer file. 7 column labels
+are counted as "labels no beam". Model v1 was frozen before any marking; v2 before OSU and
+Woodbridge were marked. The plan's fifth sheet (Loudoun) could not be downloaded. *Case study.*
 
-| Method | NIST office | New Smith | Pooled |
-| --- | --- | --- | --- |
-| Rule 1 (Coordo today) | 47 of 51 | 48 of 51 | 93.1% |
-| Rule 2 | 47 of 51 | 48 of 51 | 93.1% |
-| Rule 3 | 51 of 51 | 49 of 51 | 98.0% |
-| Rule 4 | 51 of 51 | 50 of 51 | 99.0% |
-| Trained model | 42 of 51 | 43 of 51 | 83.3% |
-| LLM (Table 3), each of 3 runs | 51 of 51 | 51 of 51 | 100.0% |
+| Method | NIST | Smith | OSU | Woodbridge (angled) | Pooled |
+| --- | --- | --- | --- | --- | --- |
+| Rule 1 (Coordo today) | 47/51 | 48/51 | 34/41 | 29/40 | 86.3% |
+| Rule 2 | 47/51 | 48/51 | 34/41 | 29/40 | 86.3% |
+| Rule 3 | 51/51 | 49/51 | 39/41 | 37/40 | 96.2% |
+| Rule 4 | 51/51 | 50/51 | 40/41 | 34/40 | 95.6% |
+| Trained model v1 | 42/51 | 43/51 | 35/41 | 27/40 | 80.3% |
+| Trained model v2 (mixed sides) | 51/51 | 48/51 | 40/41 | 26/40 | 90.2% |
+| LLM (Table 3) | 51/51 | 51/51 | 41/41 | 40/40 | 100% |
+
+The angled wing is where code methods break: Rule 4's "usual offset" assumes horizontal and
+vertical beams, and the trained models never saw text at 45 degrees.
 
 **Why the model fails on real sheets.** Every one of its misses is a label on the side of its
 beam opposite the sheet's usual side. Every generated training sheet put all labels on one
@@ -108,15 +119,15 @@ mattered more than the model. Held-out styles did not improve.
 
 `claude-opus-5-5`, default reasoning (adaptive thinking, effort medium), no tools, run on
 2026-12-15. It gets the same information as the model, as text: label boxes and text, beam
-lines, and thin lines that start at a text box. 26 sheets: 3 per style family (seeded draw,
-cropped to about 40 size labels; every method is scored on the same crops) plus the 2 real
-sheets. 3 runs per sheet; prompt frozen after checking on 2 validation sheets only.
+lines, and thin lines that start at a text box. 28 sheets: 3 per style family (seeded draw,
+cropped to about 40 size labels; every method is scored on the same crops) plus the 4 real
+sheets. One Woodbridge call (run 3) was not made: the account ran out of credit. 3 runs per sheet; prompt frozen after checking on 2 validation sheets only.
 
 | Method | Seen styles | Unseen styles | Real sheets |
 | --- | --- | --- | --- |
-| Rule 1 | 87.7% | 60.1% | 93.1% |
-| Rule 4 | 99.8% | 89.9% | 99.0% |
-| Trained model | 100.0% | 87.2% | 83.3% |
+| Rule 1 | 87.7% | 60.1% | 86.3% |
+| Rule 4 | 99.8% | 89.9% | 95.6% |
+| Trained model | 100.0% | 87.2% | 80.3% |
 | LLM, mean of 3 runs | 100.0% | 99.9% | 100.0% |
 
 | Measure | LLM | Trained model / rules |
@@ -125,7 +136,34 @@ sheets. 3 runs per sheet; prompt frozen after checking on 2 validation sheets on
 | Labels answered the same in all 3 runs | 99.9% | deterministic |
 | Seconds per sheet | 14 | 0.1 |
 | Cost per sheet | $0.060 | none |
-| Total cost of the benchmark | $4.69 | none |
+| Total cost of the benchmark | $5.47 | none |
+
+## Table 5: hide each style family in turn (`lofo.py`, `results/lofo.md`)
+
+Model trained on the other seven families vs on all eight, tested on the hidden family. One
+seed.
+
+| Family | Seen | Hidden | Rule 4 |
+| --- | --- | --- | --- |
+| S1 Close and centered | 100.0% | 100.0% | 99.3% |
+| S2 Close, random spot | 100.0% | 100.0% | 99.6% |
+| S3 Above or left (other side) | 100.0% | **6.4%** | 99.5% |
+| S4 Two-line labels | 100.0% | 99.9% | 100.0% |
+| S5 Mixed spacing | 100.0% | 100.0% | 99.4% |
+| S6 Far offset | 100.0% | 100.0% | 100.0% |
+| S7 Unrotated text | 99.3% | **61.1%** | 98.4% |
+| S8 Crowded with leaders | 99.2% | 97.2% | 75.3% |
+
+**The model generalizes across changes in position, spacing and offset, and fails when the side
+convention or the text direction is new.** This one finding explains both the hidden-style
+results and the real-sheet failures.
+
+## Table 6: DINOv2 (`dino.py`, `results/dino.md`)
+
+Frozen DINOv2 ViT-S/14 plus a logistic layer, trained on 100 sheets (23,904 pictures drawn from
+the extracted geometry), tested on the LLM benchmark sheets: seen 95.0%, unseen 77.7%, real
+63.9%. The gradient-boosted model trained on the same 100 sheets: 99.2%, 85.9%, 82.0%. Seeing the
+drawing did not beat measuring it; a negative result, reported briefly.
 
 ## Table 4: Coordo before and after (`before_after.py`, `results/before_after.json`)
 
@@ -152,7 +190,7 @@ Coordo keeps `LABEL_MATCHER=rule` as the default.
 | --- | --- |
 | "A model trained only on generated label styles did not generalize to held-out styles better than a sheet-pattern rule (84% vs 90%)." | "Machine learning doesn't work for this." Only one model type and one generator were tested. |
 | "Its advantage on leader lines (92% vs 75%) shows learned clues transfer when the clue itself is present." | "The model handles unseen styles." |
-| "On two real plans (102 labels), a sheet-pattern rule got 101 and Coordo's current rule 95." | "Works on real construction drawings." |
+| "On four real plans (183 labels), simple sheet-wide rules got 96% and Coordo's current rule 86%; an angled wing broke every code method." | "Works on real construction drawings." |
 | "An off-the-shelf LLM given coordinates matched 99.9% of labels on held-out generated styles." | "LLMs solve drawing reading." Text and lines were already extracted, and only one model on one date was tested. |
 | "We found no public dataset that links size labels to beams in steel framing plans." | "No such dataset exists." |
 
@@ -160,7 +198,7 @@ Coordo keeps `LABEL_MATCHER=rule` as the default.
 
 - The label styles come from our own generator, and the generator's one-side-per-sheet habit
   is exactly what broke the model on real sheets.
-- Two real sheets (102 labels). The answers were marked by Claude (the AI assistant), not by the
+- Four real sheets (183 labels). The answers were marked by Claude (the AI assistant), not by the
   author, and one marking error (NIST L65) was found and corrected after the LLM disagreed with
   it. The author should re-check the marks independently. A second marking for agreement was
   not done.

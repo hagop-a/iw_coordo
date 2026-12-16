@@ -1,0 +1,19 @@
+{
+ "training_sheets": 100,
+ "training_pictures": 23904,
+ "dino_settings": {
+  "C": 10.0,
+  "no_match_threshold": 0.02,
+  "val_correct": 0.937204591492235
+ },
+ "DINOv2 (frozen) + logistic layer": {
+  "seen styles": 0.9502332814930016,
+  "unseen styles": 0.7771739130434783,
+  "real sheets": 0.639344262295082
+ },
+ "Trained model, same 100 sheets": {
+  "seen styles": 0.9922239502332815,
+  "unseen styles": 0.8586956521739131,
+  "real sheets": 0.819672131147541
+ }
+}

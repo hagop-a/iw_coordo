@@ -36,6 +36,11 @@ ml = [
   "scikit-learn>=1.5,<2",
   "matplotlib>=3.8,<4",
   "pymupdf>=1.24,<2",
+  # DINOv2 version and the OpenAI / DeepSeek benchmark runs (research only).
+  "torch>=2.4,<3",
+  "transformers>=4.45,<6",
+  "pillow>=10",
+  "openai>=1.50,<4",
 ]
 localdb = [
   "pgserver>=0.1.4,<1",

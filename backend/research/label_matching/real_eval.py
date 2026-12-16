@@ -28,6 +28,8 @@ DATA = HERE / "data" / "real"
 SHEET_NAMES = {
     "real_nist_office_p30": "NIST office p.30",
     "real_new_smith_p17": "New Smith MS p.17",
+    "real_osu_medical_p10": "OSU medical p.10",
+    "real_woodbridge_hs_p40": "Woodbridge HS p.40",
 }
 
 
@@ -87,7 +89,7 @@ def main():
         "Size labels matched to the right beam (correct / wrong / unmatched).",
         "",
         "| Method | " + " | ".join(SHEET_NAMES[s.sheet_id] for s, _ in items) + " | Pooled |",
-        "| --- | --- | --- | --- |",
+        "| --- |" + " --- |" * (len(items) + 1),
     ]
     for name in methods:
         row = results[name]

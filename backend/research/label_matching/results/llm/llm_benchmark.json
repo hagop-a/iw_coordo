@@ -25,12 +25,12 @@
   "test_unseen_S8_0073_crop",
   "test_unseen_S8_0056_crop",
   "real_new_smith_p17",
-  "real_nist_office_p30"
+  "real_nist_office_p30",
+  "real_osu_medical_p10",
+  "real_woodbridge_hs_p40"
  ],
- "size_labels": 1113,
- "model_seconds_per_sheet": 0.10417066170619084,
- "model": "claude-opus-5-5",
- "reasoning": "model default (adaptive thinking, effort medium); no tools",
+ "size_labels": 1213,
+ "model_seconds_per_sheet": 0.1236206122807094,
  "runs": 3,
  "table": {
   "Rule 1: nearest beam, 20-point limit": {
@@ -51,12 +51,12 @@
     "false_matches": 0
    },
    "real sheets": {
-    "labels": 102,
-    "correct": 0.9313725490196079,
-    "wrong": 0.058823529411764705,
-    "unmatched": 0.00980392156862745,
+    "labels": 183,
+    "correct": 0.8633879781420765,
+    "wrong": 0.09289617486338798,
+    "unmatched": 0.04371584699453552,
     "missing": 0.0,
-    "false_matches": 0
+    "false_matches": 7
    }
   },
   "Rule 2: nearest beam, no limit": {
@@ -77,12 +77,12 @@
     "false_matches": 0
    },
    "real sheets": {
-    "labels": 102,
-    "correct": 0.9313725490196079,
-    "wrong": 0.058823529411764705,
-    "unmatched": 0.00980392156862745,
+    "labels": 183,
+    "correct": 0.8633879781420765,
+    "wrong": 0.09289617486338798,
+    "unmatched": 0.04371584699453552,
     "missing": 0.0,
-    "false_matches": 0
+    "false_matches": 10
    }
   },
   "Rule 3: optimal matching": {
@@ -103,12 +103,12 @@
     "false_matches": 0
    },
    "real sheets": {
-    "labels": 102,
-    "correct": 0.9803921568627451,
-    "wrong": 0.0196078431372549,
+    "labels": 183,
+    "correct": 0.9617486338797814,
+    "wrong": 0.03825136612021858,
     "unmatched": 0.0,
     "missing": 0.0,
-    "false_matches": 0
+    "false_matches": 10
    }
   },
   "Rule 4: sheet pattern": {
@@ -129,12 +129,12 @@
     "false_matches": 0
    },
    "real sheets": {
-    "labels": 102,
-    "correct": 0.9901960784313726,
-    "wrong": 0.00980392156862745,
+    "labels": 183,
+    "correct": 0.9562841530054644,
+    "wrong": 0.04371584699453552,
     "unmatched": 0.0,
     "missing": 0.0,
-    "false_matches": 0
+    "false_matches": 10
    }
   },
   "Trained model": {
@@ -155,12 +155,12 @@
     "false_matches": 0
    },
    "real sheets": {
-    "labels": 102,
-    "correct": 0.8333333333333334,
-    "wrong": 0.0392156862745098,
-    "unmatched": 0.12745098039215685,
+    "labels": 183,
+    "correct": 0.8032786885245902,
+    "wrong": 0.10382513661202186,
+    "unmatched": 0.09289617486338798,
     "missing": 0.0,
-    "false_matches": 0
+    "false_matches": 7
    }
   },
   "LLM: claude-opus-5-5 (run 1)": {
@@ -181,12 +181,12 @@
     "false_matches": 0
    },
    "real sheets": {
-    "labels": 102,
+    "labels": 183,
     "correct": 1.0,
     "wrong": 0.0,
     "unmatched": 0.0,
     "missing": 0.0,
-    "false_matches": 0
+    "false_matches": 1
    }
   },
   "LLM: claude-opus-5-5 (run 2)": {
@@ -207,12 +207,12 @@
     "false_matches": 0
    },
    "real sheets": {
-    "labels": 102,
+    "labels": 183,
     "correct": 1.0,
     "wrong": 0.0,
     "unmatched": 0.0,
     "missing": 0.0,
-    "false_matches": 0
+    "false_matches": 1
    }
   },
   "LLM: claude-opus-5-5 (run 3)": {
@@ -233,26 +233,38 @@
     "false_matches": 0
    },
    "real sheets": {
-    "labels": 102,
+    "labels": 143,
     "correct": 1.0,
     "wrong": 0.0,
     "unmatched": 0.0,
     "missing": 0.0,
-    "false_matches": 0
+    "false_matches": 1
    }
   }
  },
- "llm_mean_correct": {
-  "generated, seen styles": 1.0,
-  "generated, unseen styles": 0.9990942028985508,
-  "real sheets": 1.0
+ "llms": {
+  "anthropic": {
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "not_run": [
+    "real_woodbridge_hs_p40 run 3"
+   ],
+   "invalid": 0,
+   "agreement": 0.9982788296041308,
+   "cost_per_sheet": 0.06586260240963855,
+   "cost_known": true,
+   "seconds_per_sheet": 15.065180744033261,
+   "total_cost": 5.466596,
+   "dates": [
+    "2026-12-15"
+   ],
+   "mean": {
+    "generated, seen styles": 1.0,
+    "generated, unseen styles": 0.9990942028985508,
+    "real sheets": 1.0
+   }
+  }
  },
- "llm_invalid_replies": 0,
- "llm_agreement_all_runs": 0.9991015274034142,
- "llm_cost_per_sheet_usd": 0.060080358974358976,
- "llm_seconds_per_sheet": 14.082684672795809,
- "llm_total_cost_usd": 4.686268,
- "run_dates": [
-  "2026-12-15"
- ]
+ "reasoning": "each model's default reasoning setting; no tools"
 }

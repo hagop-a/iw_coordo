@@ -45,6 +45,39 @@ from app.matching.sheet import (  # noqa: E402
 MODEL = "claude-opus-5-5"
 # USD per million tokens (input, output) for MODEL, from Anthropic's price list on the run date.
 PRICE = (4.00, 20.00)
+# Pilots, smoke tests and checks use the cheapest Claude model. The benchmark model (MODEL)
+# runs only on a deliberate final run: --final.
+TEST_MODEL = "claude-haiku-5-5"
+TEST_PRICE = (0.10, 0.50)
+
+
+def providers() -> dict:
+    """The three providers of plan option 1B. Model names and prices for OpenAI and DeepSeek
+    come from the environment (.env), so the exact model is the user's choice and is recorded."""
+    import os
+
+    def price(prefix):
+        given = os.environ.get(f"{prefix}_PRICE_IN"), os.environ.get(f"{prefix}_PRICE_OUT")
+        return (float(given[0]), float(given[1])) if all(given) else None
+
+    return {
+        "anthropic": {"model": MODEL, "price": PRICE, "raw": "raw_replies.jsonl"},
+        "openai": {
+            "model": os.environ.get("OPENAI_MODEL", ""),
+            "price": price("OPENAI"),
+            "raw": "raw_replies_openai.jsonl",
+            "key": "OPENAI_API_KEY",
+        },
+        "deepseek": {
+            "model": os.environ.get("DEEPSEEK_MODEL", "deepseek-chat"),
+            "price": price("DEEPSEEK"),
+            "raw": "raw_replies_deepseek.jsonl",
+            "key": "DEEPSEEK_API_KEY",
+            "base_url": "https://api.deepseek.com",
+        },
+    }
+
+
 RUNS = 3
 COST_CAP = 25.0  # stop starting new calls past this estimated spend
 SELECTION_SEED = 20261215
@@ -161,7 +194,7 @@ def sheet_text(sheet: Sheet) -> str:
 
 
 def score(sheet: Sheet, answers: dict, matches: dict) -> dict:
-    skip = set(sheet.meta.get("unscorable", []))
+    skip = set(sheet.meta.get("unscorable", [])) | set(answers.get("_unclear", []))
     counts = Counter()
     for label in sheet.labels:
         truth = answers.get(label.id)
@@ -201,13 +234,13 @@ def parse_reply(text: str) -> dict | None:
 # Calls
 
 
-def call(client, sheet: Sheet) -> dict:
+def call(client, sheet: Sheet, model: str = MODEL, price: tuple = PRICE) -> dict:
     import anthropic
 
     started = time.time()
     try:
         with client.messages.stream(
-            model=MODEL,
+            model=model,
             max_tokens=64000,
             system=PROMPT,
             messages=[{"role": "user", "content": sheet_text(sheet)}],
@@ -222,7 +255,7 @@ def call(client, sheet: Sheet) -> dict:
         return {"error": f"connection: {error}", "seconds": time.time() - started}
     text = "".join(block.text for block in message.content if block.type == "text")
     usage = message.usage
-    cost = (usage.input_tokens * PRICE[0] + usage.output_tokens * PRICE[1]) / 1e6
+    cost = (usage.input_tokens * price[0] + usage.output_tokens * price[1]) / 1e6
     return {
         "model": message.model,
         "stop_reason": message.stop_reason,
@@ -234,12 +267,60 @@ def call(client, sheet: Sheet) -> dict:
     }
 
 
+def call_openai_compatible(client, model: str, price, sheet: Sheet) -> dict:
+    """OpenAI and DeepSeek: chat completions, default reasoning, no tools."""
+    import openai
+
+    started = time.time()
+    try:
+        reply = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": PROMPT},
+                {"role": "user", "content": sheet_text(sheet)},
+            ],
+        )
+    except openai.APIStatusError as error:
+        return {
+            "error": f"{type(error).__name__}: {error.status_code}",
+            "seconds": time.time() - started,
+        }
+    except openai.APIConnectionError as error:
+        return {"error": f"connection: {error}", "seconds": time.time() - started}
+    usage = reply.usage
+    cost = (
+        (usage.prompt_tokens * price[0] + usage.completion_tokens * price[1]) / 1e6
+        if price
+        else 0.0
+    )
+    return {
+        "model": reply.model,
+        "stop_reason": reply.choices[0].finish_reason,
+        "text": reply.choices[0].message.content or "",
+        "input_tokens": usage.prompt_tokens,
+        "output_tokens": usage.completion_tokens,
+        "cost_usd": cost,
+        "cost_known": price is not None,
+        "seconds": time.time() - started,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument(
+        "--final",
+        action="store_true",
+        help=f"spend on the benchmark model ({MODEL}); without it, Claude calls use {TEST_MODEL}",
+    )
+    parser.add_argument("--report-only", action="store_true", help="rebuild the report, no calls")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--provider", choices=["anthropic", "openai", "deepseek"], default="anthropic"
+    )
     args = parser.parse_args()
+    provider = providers()[args.provider]
 
     items = build_test_set()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -270,12 +351,46 @@ def main():
     if args.dry_run:
         print(json.dumps({k: totals(v) for k, v in ours.items()}, indent=1))
         return
+    if args.report_only:
+        report(items, ours, summary)
+        return
 
-    import anthropic
+    import os
 
     from app.core.config import get_settings
 
-    client = anthropic.Anthropic(api_key=get_settings().anthropic_api_key or None, max_retries=3)
+    if args.provider == "anthropic":
+        import anthropic
+
+        client = anthropic.Anthropic(
+            api_key=get_settings().anthropic_api_key or None, max_retries=3
+        )
+
+        if args.pilot or not args.final:
+            # Cheapest model for anything that is not the deliberate final run. A test run's
+            # replies go to their own file, so they never mix with the benchmark's.
+            provider = {**provider, "raw": "raw_replies_test.jsonl"}
+
+            def run_call(sheet):
+                return call(client, sheet, TEST_MODEL, TEST_PRICE)
+        else:
+
+            def run_call(sheet):
+                return call(client, sheet)
+    else:
+        import openai
+        from dotenv import load_dotenv
+
+        load_dotenv(BACKEND.parent / ".env")
+        provider = providers()[args.provider]  # re-read now that .env is loaded
+        key = os.environ.get(provider["key"])
+        if not key or not provider["model"]:
+            sys.exit(f"Set {provider['key']} and the model name in .env first.")
+        client = openai.OpenAI(api_key=key, base_url=provider.get("base_url"), max_retries=3)
+
+        def run_call(sheet):
+            return call_openai_compatible(client, provider["model"], provider["price"], sheet)
+
     jobs = [(i, run) for i in range(len(items)) for run in range(RUNS)]
     if args.pilot:
         # The prompt is checked on validation sheets only, never on a test sheet.
@@ -287,7 +402,7 @@ def main():
             answers = load_answers(DATA / "synthetic" / "val" / "answers" / path.name)
             pilots.append(crop(sheet, answers, TARGET_SIZE_LABELS, rng))
         for sheet, answers in pilots:
-            result = call(client, sheet)
+            result = run_call(sheet)
             print({k: v for k, v in result.items() if k != "text"})
             parsed = parse_reply(result.get("text", "")) or {}
             print(
@@ -299,7 +414,7 @@ def main():
                 len(sheet.labels),
             )
         return
-    raw_path = OUT / "raw_replies.jsonl"
+    raw_path = OUT / provider["raw"]
     done = {}
     if raw_path.exists():
         for line in raw_path.read_text().splitlines():
@@ -310,12 +425,15 @@ def main():
     todo = [(i, r) for i, r in jobs if (items[i][0].sheet_id, r) not in done]
     print(f"{len(todo)} calls to make; {spent:.2f} USD already spent")
 
+    calls_made = [0]
+
     def job(index_run):
         nonlocal spent
         i, run = index_run
-        if spent > COST_CAP:
+        if spent > COST_CAP or (provider["price"] is None and calls_made[0] >= len(jobs)):
             return None
-        result = call(client, items[i][0])
+        calls_made[0] += 1
+        result = run_call(items[i][0])
         result.update(
             {"sheet": items[i][0].sheet_id, "run": run, "date": time.strftime("%Y-%m-%d")}
         )
@@ -334,7 +452,18 @@ def main():
             if result is not None and "error" not in result:
                 done[(result["sheet"], result["run"])] = result
 
-    report(items, ours, done, summary)
+    report(items, ours, summary)
+
+
+def load_done(raw_name: str) -> dict:
+    path = OUT / raw_name
+    done = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            row = json.loads(line)
+            if "error" not in row:
+                done[(row["sheet"], row["run"])] = row
+    return done
 
 
 def totals(per_sheet: list[dict]) -> dict:
@@ -349,23 +478,25 @@ def totals(per_sheet: list[dict]) -> dict:
     }
 
 
-def report(items, ours, done, summary):
-    llm_runs = []
-    agreement = []
-    costs, seconds, invalid = [], [], 0
+def llm_runs(items, done):
+    """Per-run score lists for one provider. A call never made is None (left out, not blank)."""
+    runs, not_run, invalid, costs, seconds, agreement = [], [], 0, [], [], []
     for run in range(RUNS):
         per_sheet = []
         for s, a in items:
             row = done.get((s.sheet_id, run))
-            parsed = parse_reply(row["text"]) if row else None
+            if row is None:
+                not_run.append(f"{s.sheet_id} run {run + 1}")
+                per_sheet.append(None)
+                continue
+            parsed = parse_reply(row["text"])
             if parsed is None:
                 invalid += 1
                 parsed = {}
             per_sheet.append(score(s, a, parsed))
-            if row:
-                costs.append(row["cost_usd"])
-                seconds.append(row["seconds"])
-        llm_runs.append(per_sheet)
+            costs.append(row["cost_usd"])
+            seconds.append(row["seconds"])
+        runs.append(per_sheet)
     for s, _ in items:
         replies = [
             parse_reply(done[(s.sheet_id, r)]["text"]) or {}
@@ -375,45 +506,64 @@ def report(items, ours, done, summary):
         for label in s.labels:
             if is_size_text(label.text) and len(replies) == RUNS:
                 agreement.append(len({rep.get(label.id, "missing") for rep in replies}) == 1)
+    models = sorted({row.get("model", "") for row in done.values()})
+    return {
+        "runs": runs,
+        "models": models,
+        "not_run": not_run,
+        "invalid": invalid,
+        "agreement": sum(agreement) / max(len(agreement), 1),
+        "cost_per_sheet": sum(costs) / max(len(costs), 1),
+        "cost_known": all(row.get("cost_known", True) for row in done.values()),
+        "seconds_per_sheet": sum(seconds) / max(len(seconds), 1),
+        "total_cost": sum(costs),
+        "dates": sorted({row["date"] for row in done.values()}),
+    }
 
+
+def report(items, ours, summary):
     groups = {
         "generated, seen styles": lambda s: s.meta.get("style") in {"S1", "S2", "S3", "S4", "S5"},
         "generated, unseen styles": lambda s: s.meta.get("style") in {"S6", "S7", "S8"},
         "real sheets": lambda s: s.meta.get("style") == "real",
     }
-    table = {}
-    for name, per_sheet in list(ours.items()) + [
-        (f"LLM: {MODEL} (run {r + 1})", run) for r, run in enumerate(llm_runs)
-    ]:
-        table[name] = {
-            g: totals([c for (s, _), c in zip(items, per_sheet, strict=True) if keep(s)])
+
+    def grouped(per_sheet):
+        return {
+            g: totals(
+                [c for (s, _), c in zip(items, per_sheet, strict=True) if keep(s) and c is not None]
+            )
             for g, keep in groups.items()
         }
-    mean = {
-        g: sum(table[f"LLM: {MODEL} (run {r + 1})"][g]["correct"] for r in range(RUNS)) / RUNS
-        for g in groups
-    }
+
+    table = {name: grouped(per_sheet) for name, per_sheet in ours.items()}
+    llms = {}
+    for name, spec in providers().items():
+        done = load_done(spec["raw"])
+        if not done:
+            continue
+        info = llm_runs(items, done)
+        label = f"LLM: {', '.join(info['models'])}"
+        per_run = [grouped(run) for run in info["runs"]]
+        for r, row in enumerate(per_run):
+            table[f"{label} (run {r + 1})"] = row
+        info["mean"] = {g: sum(row[g]["correct"] for row in per_run) / RUNS for g in groups}
+        info.pop("runs")
+        llms[name] = info
     result = {
         **summary,
-        "model": MODEL,
-        "reasoning": "model default (adaptive thinking, effort medium); no tools",
         "runs": RUNS,
         "table": table,
-        "llm_mean_correct": mean,
-        "llm_invalid_replies": invalid,
-        "llm_agreement_all_runs": sum(agreement) / max(len(agreement), 1),
-        "llm_cost_per_sheet_usd": sum(costs) / max(len(costs), 1),
-        "llm_seconds_per_sheet": sum(seconds) / max(len(seconds), 1),
-        "llm_total_cost_usd": sum(costs),
-        "run_dates": sorted({row["date"] for row in done.values()}),
+        "llms": llms,
+        "reasoning": "each model's default reasoning setting; no tools",
     }
     (OUT / "llm_benchmark.json").write_text(json.dumps(result, indent=1))
+    n_real = sum(s.meta.get("style") == "real" for s, _ in items)
     lines = [
         "# LLM benchmark",
         "",
         f"{len(items)} sheets: 24 generated (3 per style family, cropped to about "
-        f"{TARGET_SIZE_LABELS} size labels) and 2 real. Model `{MODEL}`, "
-        f"{result['reasoning']}. Run dates: {', '.join(result['run_dates'])}.",
+        f"{TARGET_SIZE_LABELS} size labels) and {n_real} real. {result['reasoning']}.",
         "",
         "| Method | Seen styles | Unseen styles | Real sheets |",
         "| --- | --- | --- | --- |",
@@ -422,18 +572,21 @@ def report(items, ours, done, summary):
         lines.append(
             f"| {name} | " + " | ".join(f"{100 * row[g]['correct']:.1f}%" for g in groups) + " |"
         )
-    lines += [
-        "",
-        f"LLM mean over {RUNS} runs: "
-        + ", ".join(f"{g} {100 * v:.1f}%" for g, v in mean.items())
-        + ".",
-        f"Invalid or missing replies: {invalid}. Labels answered the same in all three runs: "
-        f"{100 * result['llm_agreement_all_runs']:.1f}%.",
-        f"Cost per sheet: {result['llm_cost_per_sheet_usd']:.3f} USD; time per sheet: "
-        f"{result['llm_seconds_per_sheet']:.0f} s (trained model: "
-        f"{summary['model_seconds_per_sheet']:.3f} s). "
-        f"Total cost: {result['llm_total_cost_usd']:.2f} USD.",
-    ]
+    for name, info in llms.items():
+        cost = (
+            f"{info['cost_per_sheet']:.3f} USD per sheet, {info['total_cost']:.2f} USD in total"
+            if info["cost_known"]
+            else "cost not recorded (no price set)"
+        )
+        lines += [
+            "",
+            f"**{name}** ({', '.join(info['models'])}; run dates {', '.join(info['dates'])}): mean "
+            + ", ".join(f"{g} {100 * v:.1f}%" for g, v in info["mean"].items())
+            + f". Calls not run: {', '.join(info['not_run']) or 'none'}. Invalid replies: "
+            f"{info['invalid']}. Labels answered the same in all three runs: "
+            f"{100 * info['agreement']:.1f}%. {info['seconds_per_sheet']:.0f} s per sheet; {cost}.",
+        ]
+    lines += ["", f"Trained model: {summary['model_seconds_per_sheet']:.3f} s per sheet."]
     (OUT / "llm_benchmark.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

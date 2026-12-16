@@ -338,3 +338,132 @@ the test sets are the same files as v1's. Same pipeline, no clue-removal runs
 Reading: one generator change moves the real-sheet score from 83% to 97%, which confirms the
 diagnosis. The generator's habits matter more than the learning method. It does not fix the
 held-out styles (unseen 83%), and on real sheets v2 still trails Rule 4 by 2 labels.
+
+---
+
+# Round 2: the deferred plan items (option B and C where possible)
+
+Asked to do the items saved for "more time". Status by plan choice:
+
+| # | Item | Done |
+| --- | --- | --- |
+| 1 | Three LLMs | Code ready (`llm_bench.py --provider openai/deepseek`); waiting for your keys. Anthropic credit also ran out (see below). |
+| 4 | Hide each family in turn (C) | `lofo.py`, running |
+| 5 | Five real sheets (B) | 4 of 5: Loudoun could not be downloaded (see below) |
+| 8 | DINOv2 (A) | `dino.py`, running |
+
+## Real sheets 3 and 4
+
+- **Loudoun ES p.8:** the server refused the download (HTTP 403 for a plain download). A retry
+  with a browser user agent was blocked by the session's safety check as a way around the refusal,
+  and was not pursued. To include it, download it in a browser to
+  `data/real_pdfs/loudoun_es.pdf`.
+- **OSU medical college p.10** (S1.21 Second Floor Framing Plan, Sector 1): region grid E to C,
+  rows 4 to 1, page box (400, 500, 990, 1380), fixed before any method ran. Beams 1.92 pt. 49 size
+  labels: 41 scored, 7 are W24x162 column labels (leaders to columns; they label no beam, so a
+  method that gives them a beam gets a false match), 1 unclear (L66: its outrigger isn't drawn in
+  the beam stroke width, so its beam was not extracted).
+- **Woodbridge HS p.40** (S11-05C Partial High Roof Framing Plan, Area C): the angled wing, page
+  box (1790, 250, 2340, 1150). Beams 1.8 pt. The page is stored rotated 90 degrees; the extractor
+  now converts text, lines and text direction into the page as displayed (a no-op on the other
+  sheets; NIST, Smith and OSU are byte-identical before and after). Like Smith, members along one
+  line are separated by 7-10 pt breaks, so the join gap is 3 pt. 51 size labels: 40 scored, 11
+  unclear. Five are W16X26 infill written across a short bar, and that bar is drawn in another
+  stroke width, so it was not extracted. Four are W14X22 skylight edge beams, also in another
+  width. Two are leader labels whose target I could not decide. Text runs at 45 and 135 degrees
+  along the diagonal beams, which the generator never draws.
+- **Marking method change:** to avoid another misread like NIST L65, every label's three nearest
+  beams were listed with their measured gaps, and the tiles were checked against that list
+  rather than read for IDs alone. Woodbridge was marked before the join-gap change, and the
+  answers were moved to the new IDs by matching collinear pieces (the one split beam, B1, became
+  two members, each with its own label).
+- **Scoring:** answer files can hold `_unclear` (left out of every score) and `_notes`. Scorers
+  in `experiment.py` and `llm_bench.py` skip unclear labels.
+- **Overlay:** `mark_overlay.py` now draws IDs on the rendered image with PIL in displayed
+  coordinates, so rotated pages work.
+
+Real-sheet results, 4 sheets, 183 scored labels (`results/real.md`, `results/real_v2_posthoc.md`):
+
+| Method | NIST | Smith | OSU | Woodbridge | Pooled |
+| --- | --- | --- | --- | --- | --- |
+| Rule 1 (Coordo) | 47/51 | 48/51 | 34/41 | 29/40 | 86.3% |
+| Rule 3 | 51/51 | 49/51 | 39/41 | 37/40 | 96.2% |
+| Rule 4 | 51/51 | 50/51 | 40/41 | 34/40 | 95.6% |
+| Model v1 (frozen) | 42/51 | 43/51 | 35/41 | 27/40 | 80.3% |
+| Model v2 (mixed sides) | 51/51 | 48/51 | 40/41 | 26/40 | 90.2% |
+| LLM (claude-opus-5-5) | 51/51 | 51/51 | 41/41 | 40/40 | 100% |
+
+v2 was trained before OSU and Woodbridge were marked, so on those two sheets it is a clean test
+(not post-hoc): it matches Rule 4 on OSU (40/41) and does worst on Woodbridge (26/40). The angled
+wing is where code methods break: Rule 4's "usual offset" assumes horizontal and vertical beams.
+
+## LLM: credit ran out
+
+The two new real sheets needed 6 calls. One (Woodbridge run 3) failed with a mid-stream server
+error. Its retry returned "credit balance is too low", so the Anthropic account needs credit
+before any more calls. The report now lists calls that never ran and leaves them out instead of
+scoring them as blank (they had briefly shown as 78% on real sheets). Total LLM spend: $5.47.
+`llm_bench.py --report-only` rebuilds the report with no calls.
+
+## Three LLMs (option 1B): ready, waiting
+
+`llm_bench.py --provider openai` and `--provider deepseek` use the `openai` package (DeepSeek's
+endpoint is OpenAI-compatible) with the same frozen prompt, no tools and default reasoning.
+Each provider has its own replies file, and the report covers every provider with replies.
+Needed in the repo-root `.env`: `OPENAI_API_KEY`, `OPENAI_MODEL`, `DEEPSEEK_API_KEY` (and
+optionally `DEEPSEEK_MODEL`, default `deepseek-chat`), plus `*_PRICE_IN` and `*_PRICE_OUT` (USD per
+million tokens) to record cost. Without prices, the run is capped at 78 calls instead of $25.
+
+## DINOv2 (option 8A): crop size
+
+Step 2.2 check: at 16 text heights across, only 52% of the 6 candidate beams fall inside the
+picture. 24: 72%, 32: 84%, 40: 90%, 48: 94%. Using 40 everywhere: the smallest zoom that shows
+90%. Pictures are drawn from the extracted geometry (text as boxes), not the PDF, so DINOv2 sees
+the same information as the other methods.
+
+## Hide each family in turn (option 4C, `lofo.py`, `results/lofo.md`)
+
+Training sheets for S6-S8 were generated with their own seeds (240 train and 40 validation each).
+For each family: train on the other seven, test on that family's test sheets; compare with a
+model trained on all eight. One seed; settings chosen on validation sheets without the hidden
+family.
+
+| Family | Seen | Hidden | Cost | Rule 4 |
+| --- | --- | --- | --- | --- |
+| S1 Close and centered | 100.0 | 100.0 | 0 | 99.3 |
+| S2 Close, random spot | 100.0 | 100.0 | 0 | 99.6 |
+| S3 Above or left (other side) | 100.0 | **6.4** | **-93.6** | 99.5 |
+| S4 Two-line labels | 100.0 | 99.9 | -0.1 | 100.0 |
+| S5 Mixed spacing | 100.0 | 100.0 | 0 | 99.4 |
+| S6 Far offset | 100.0 | 100.0 | 0 | 100.0 |
+| S7 Unrotated text | 99.3 | **61.1** | **-38.3** | 98.4 |
+| S8 Crowded with leaders | 99.2 | 97.2 | -1.9 | 75.3 |
+
+The model shrugs off new positions, spacing, offsets, two-line labels and leader lines. It
+collapses only when the side convention (S3) or the text direction (S7) is new. That is the same
+failure as on the real sheets, where labels sit on both sides. The model leans on habits of
+side and direction that the rules don't encode. With S8 hidden, the other seven families (which
+include short leaders) still teach it to use leaders: 97% vs Rule 4's 75%.
+
+## DINOv2 (option 8A, `dino.py`, `results/dino.md`)
+
+Frozen DINOv2 ViT-S/14 (Hugging Face `facebook/dinov2-small`, Apple GPU), class token plus mean
+patch token (768 numbers), logistic layer (C chosen on validation), the same optimal matching.
+100 training sheets (20 per family S1-S5), 23,904 pictures; test = the LLM benchmark sheets.
+
+| Trained on the same 100 sheets | Seen | Unseen | Real (4 sheets) |
+| --- | --- | --- | --- |
+| DINOv2 + logistic layer | 95.0% | 77.7% | 63.9% |
+| Gradient-boosted model (plan step 2.8) | 99.2% | 85.9% | 82.0% |
+| Rule 1 (Coordo), same sheets | 87.7% | 60.1% | 86.3% |
+
+Plan's stopping rule: it works but loses to Rule 1 on real sheets, so it is reported briefly
+as a negative result. Seeing the drawing does not beat measuring it. As expected, thin lines
+and small boxes give a general image model little to go on.
+
+## Cheapest model for tests (your instruction)
+
+From now on, Claude test, pilot and smoke-test calls use `claude-haiku-5-5`. `llm_bench.py`
+uses Haiku unless `--final` is given, and test replies go to their own file
+(`raw_replies_test.jsonl`) so they never mix with benchmark results. The rule is also in
+CLAUDE.md's conventions. All benchmark results so far used `claude-opus-5-5` on purpose.

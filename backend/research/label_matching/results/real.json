@@ -12,16 +12,28 @@
    "unmatched": 0,
    "false_match": 0
   },
+  "real_osu_medical_p10": {
+   "correct": 34,
+   "wrong": 7,
+   "unmatched": 0,
+   "false_match": 6
+  },
+  "real_woodbridge_hs_p40": {
+   "correct": 29,
+   "wrong": 4,
+   "unmatched": 7,
+   "false_match": 1
+  },
   "pooled": {
-   "labels": 102,
-   "sheets": 2,
-   "correct": 0.9313725490196079,
-   "wrong": 0.058823529411764705,
-   "unmatched": 0.00980392156862745,
-   "false_matches": 0,
+   "labels": 183,
+   "sheets": 4,
+   "correct": 0.8633879781420765,
+   "wrong": 0.09289617486338798,
+   "unmatched": 0.04371584699453552,
+   "false_matches": 7,
    "ci95": [
-    0.9215686274509803,
-    0.9411764705882353
+    0.7777777777777778,
+    0.9313725490196079
    ]
   }
  },
@@ -38,16 +50,28 @@
    "unmatched": 0,
    "false_match": 0
   },
+  "real_osu_medical_p10": {
+   "correct": 34,
+   "wrong": 7,
+   "unmatched": 0,
+   "false_match": 8
+  },
+  "real_woodbridge_hs_p40": {
+   "correct": 29,
+   "wrong": 4,
+   "unmatched": 7,
+   "false_match": 2
+  },
   "pooled": {
-   "labels": 102,
-   "sheets": 2,
-   "correct": 0.9313725490196079,
-   "wrong": 0.058823529411764705,
-   "unmatched": 0.00980392156862745,
-   "false_matches": 0,
+   "labels": 183,
+   "sheets": 4,
+   "correct": 0.8633879781420765,
+   "wrong": 0.09289617486338798,
+   "unmatched": 0.04371584699453552,
+   "false_matches": 10,
    "ci95": [
-    0.9215686274509803,
-    0.9411764705882353
+    0.7777777777777778,
+    0.9313725490196079
    ]
   }
  },
@@ -64,16 +88,28 @@
    "unmatched": 0,
    "false_match": 0
   },
+  "real_osu_medical_p10": {
+   "correct": 39,
+   "wrong": 2,
+   "unmatched": 0,
+   "false_match": 8
+  },
+  "real_woodbridge_hs_p40": {
+   "correct": 37,
+   "wrong": 3,
+   "unmatched": 0,
+   "false_match": 2
+  },
   "pooled": {
-   "labels": 102,
-   "sheets": 2,
-   "correct": 0.9803921568627451,
-   "wrong": 0.0196078431372549,
+   "labels": 183,
+   "sheets": 4,
+   "correct": 0.9617486338797814,
+   "wrong": 0.03825136612021858,
    "unmatched": 0.0,
-   "false_matches": 0,
+   "false_matches": 10,
    "ci95": [
-    0.9607843137254902,
-    1.0
+    0.935672514619883,
+    0.9896907216494846
    ]
   }
  },
@@ -90,16 +126,28 @@
    "unmatched": 0,
    "false_match": 0
   },
+  "real_osu_medical_p10": {
+   "correct": 40,
+   "wrong": 1,
+   "unmatched": 0,
+   "false_match": 8
+  },
+  "real_woodbridge_hs_p40": {
+   "correct": 34,
+   "wrong": 6,
+   "unmatched": 0,
+   "false_match": 2
+  },
   "pooled": {
-   "labels": 102,
-   "sheets": 2,
-   "correct": 0.9901960784313726,
-   "wrong": 0.00980392156862745,
+   "labels": 183,
+   "sheets": 4,
+   "correct": 0.9562841530054644,
+   "wrong": 0.04371584699453552,
    "unmatched": 0.0,
-   "false_matches": 0,
+   "false_matches": 10,
    "ci95": [
-    0.9803921568627451,
-    1.0
+    0.8888888888888888,
+    0.9948453608247423
    ]
   }
  },
@@ -116,16 +164,28 @@
    "unmatched": 7,
    "false_match": 0
   },
+  "real_osu_medical_p10": {
+   "correct": 35,
+   "wrong": 6,
+   "unmatched": 0,
+   "false_match": 6
+  },
+  "real_woodbridge_hs_p40": {
+   "correct": 27,
+   "wrong": 9,
+   "unmatched": 4,
+   "false_match": 1
+  },
   "pooled": {
-   "labels": 102,
-   "sheets": 2,
-   "correct": 0.8333333333333334,
-   "wrong": 0.0392156862745098,
-   "unmatched": 0.12745098039215685,
-   "false_matches": 0,
+   "labels": 183,
+   "sheets": 4,
+   "correct": 0.8032786885245902,
+   "wrong": 0.10382513661202186,
+   "unmatched": 0.09289617486338798,
+   "false_matches": 7,
    "ci95": [
-    0.8235294117647058,
-    0.8431372549019608
+    0.7204968944099379,
+    0.8478260869565217
    ]
   }
  },
@@ -139,6 +199,16 @@
    "below_cutoff": 0,
    "below_cutoff_wrong": 0,
    "above_cutoff_wrong": 2
+  },
+  "real_osu_medical_p10": {
+   "below_cutoff": 10,
+   "below_cutoff_wrong": 2,
+   "above_cutoff_wrong": 4
+  },
+  "real_woodbridge_hs_p40": {
+   "below_cutoff": 8,
+   "below_cutoff_wrong": 1,
+   "above_cutoff_wrong": 8
   }
  }
 }
