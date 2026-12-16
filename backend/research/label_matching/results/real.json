@@ -1,0 +1,144 @@
+{
+ "Rule 1: nearest beam, 20-point limit": {
+  "real_new_smith_p17": {
+   "correct": 48,
+   "wrong": 2,
+   "unmatched": 1,
+   "false_match": 0
+  },
+  "real_nist_office_p30": {
+   "correct": 46,
+   "wrong": 5,
+   "unmatched": 0,
+   "false_match": 0
+  },
+  "pooled": {
+   "labels": 102,
+   "sheets": 2,
+   "correct": 0.9215686274509803,
+   "wrong": 0.06862745098039216,
+   "unmatched": 0.00980392156862745,
+   "false_matches": 0,
+   "ci95": [
+    0.9019607843137255,
+    0.9411764705882353
+   ]
+  }
+ },
+ "Rule 2: nearest beam, no limit": {
+  "real_new_smith_p17": {
+   "correct": 48,
+   "wrong": 2,
+   "unmatched": 1,
+   "false_match": 0
+  },
+  "real_nist_office_p30": {
+   "correct": 46,
+   "wrong": 5,
+   "unmatched": 0,
+   "false_match": 0
+  },
+  "pooled": {
+   "labels": 102,
+   "sheets": 2,
+   "correct": 0.9215686274509803,
+   "wrong": 0.06862745098039216,
+   "unmatched": 0.00980392156862745,
+   "false_matches": 0,
+   "ci95": [
+    0.9019607843137255,
+    0.9411764705882353
+   ]
+  }
+ },
+ "Rule 3: optimal matching": {
+  "real_new_smith_p17": {
+   "correct": 49,
+   "wrong": 2,
+   "unmatched": 0,
+   "false_match": 0
+  },
+  "real_nist_office_p30": {
+   "correct": 50,
+   "wrong": 1,
+   "unmatched": 0,
+   "false_match": 0
+  },
+  "pooled": {
+   "labels": 102,
+   "sheets": 2,
+   "correct": 0.9705882352941176,
+   "wrong": 0.029411764705882353,
+   "unmatched": 0.0,
+   "false_matches": 0,
+   "ci95": [
+    0.9607843137254902,
+    0.9803921568627451
+   ]
+  }
+ },
+ "Rule 4: sheet pattern": {
+  "real_new_smith_p17": {
+   "correct": 50,
+   "wrong": 1,
+   "unmatched": 0,
+   "false_match": 0
+  },
+  "real_nist_office_p30": {
+   "correct": 50,
+   "wrong": 1,
+   "unmatched": 0,
+   "false_match": 0
+  },
+  "pooled": {
+   "labels": 102,
+   "sheets": 2,
+   "correct": 0.9803921568627451,
+   "wrong": 0.0196078431372549,
+   "unmatched": 0.0,
+   "false_matches": 0,
+   "ci95": [
+    0.9803921568627451,
+    0.9803921568627451
+   ]
+  }
+ },
+ "Trained model": {
+  "real_new_smith_p17": {
+   "correct": 43,
+   "wrong": 2,
+   "unmatched": 6,
+   "false_match": 0
+  },
+  "real_nist_office_p30": {
+   "correct": 42,
+   "wrong": 2,
+   "unmatched": 7,
+   "false_match": 0
+  },
+  "pooled": {
+   "labels": 102,
+   "sheets": 2,
+   "correct": 0.8333333333333334,
+   "wrong": 0.0392156862745098,
+   "unmatched": 0.12745098039215685,
+   "false_matches": 0,
+   "ci95": [
+    0.8235294117647058,
+    0.8431372549019608
+   ]
+  }
+ },
+ "review_at_cutoff": {
+  "real_new_smith_p17": {
+   "below_cutoff": 3,
+   "below_cutoff_wrong": 1,
+   "above_cutoff_wrong": 1
+  },
+  "real_nist_office_p30": {
+   "below_cutoff": 0,
+   "below_cutoff_wrong": 0,
+   "above_cutoff_wrong": 2
+  }
+ }
+}

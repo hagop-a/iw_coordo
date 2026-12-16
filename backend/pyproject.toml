@@ -29,6 +29,14 @@ dev = [
 ]
 # Bundled Postgres for running tests without Docker. It has no Linux arm64 build, so the
 # containers leave it out and use the real database instead.
+# The trained label matcher (LABEL_MATCHER=model) and its research scripts.
+ml = [
+  "numpy>=2,<3",
+  "scipy>=1.13,<2",
+  "scikit-learn>=1.5,<2",
+  "matplotlib>=3.8,<4",
+  "pymupdf>=1.24,<2",
+]
 localdb = [
   "pgserver>=0.1.4,<1",
 ]

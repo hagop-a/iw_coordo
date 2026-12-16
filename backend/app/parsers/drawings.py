@@ -172,7 +172,13 @@ class PageContext:
         self.result.skipped_pages.append(row)
 
 
-def parse_drawing_pdf(file: DrawingFile) -> DrawingParseResult:
+def parse_drawing_pdf(file: DrawingFile, label_matcher: str | None = None) -> DrawingParseResult:
+    """Read every framing plan in a PDF. `label_matcher` is "rule" or "model"; None uses the
+    LABEL_MATCHER setting."""
+    if label_matcher is None:
+        from app.core.config import get_settings
+
+        label_matcher = get_settings().label_matcher
     result = DrawingParseResult()
     try:
         pdf = pdfplumber.open(io.BytesIO(file.content))
@@ -181,7 +187,7 @@ def parse_drawing_pdf(file: DrawingFile) -> DrawingParseResult:
         return result
     with pdf:
         for number, page in enumerate(pdf.pages, start=1):
-            _read_page(page, number, file, result)
+            _read_page(page, number, file, result, label_matcher)
     if not result.sheets and not result.errors:
         # A drawing set is mostly other trades' sheets, so this is a note, not a failure. The
         # reasons are counted so a steel set that should have been read can be diagnosed.
@@ -196,7 +202,9 @@ def parse_drawing_pdf(file: DrawingFile) -> DrawingParseResult:
     return result
 
 
-def _read_page(page, number: int, file: DrawingFile, result: DrawingParseResult) -> None:
+def _read_page(
+    page, number: int, file: DrawingFile, result: DrawingParseResult, label_matcher: str = "rule"
+) -> None:
     # Rotated text comes back a character at a time; it is rebuilt by _vertical_lines.
     words = [w for w in page.extract_words(extra_attrs=["size", "upright"]) if w["upright"]]
     context = PageContext(file, number, f"page {number}", result)
@@ -226,7 +234,10 @@ def _read_page(page, number: int, file: DrawingFile, result: DrawingParseResult)
     area = grid.plan_area(LABEL_MAX_GAP)
     labels = [line for line in lines if _overlaps(line.bbox, area)]
     segments = _member_segments(page, grid, points_per_foot, context)
-    assigned = _assign_labels(labels, segments, set(bom), context)
+    if label_matcher == "model":
+        assigned = _assign_labels_by_model(page, labels, segments, set(bom), context)
+    else:
+        assigned = _assign_labels(labels, segments, set(bom), context)
 
     members = []
     for segment in segments:
@@ -538,6 +549,73 @@ def _assign_labels(
             context.warn(f"label '{line.text}' is equally close to two members, so it was ignored")
             continue
         assigned.setdefault(ranked[0], []).append(facts)
+    return assigned
+
+
+def _label_model():
+    """The trained label matcher, loaded once. None, with the reason, when it cannot load."""
+    global _LABEL_MODEL
+    if _LABEL_MODEL is None:
+        from pathlib import Path
+
+        from app.core.config import get_settings
+
+        path = get_settings().label_model_path or str(
+            Path(__file__).resolve().parents[2]
+            / "research"
+            / "label_matching"
+            / "models"
+            / "label_model_v1.pkl"
+        )
+        try:
+            from app.matching.model import LabelModel
+
+            _LABEL_MODEL = (LabelModel.load(Path(path)), None)
+        except Exception as error:  # missing file, missing ml extra, or an unreadable pickle
+            _LABEL_MODEL = (None, f"label model could not be loaded ({error})")
+    return _LABEL_MODEL
+
+
+_LABEL_MODEL = None
+
+
+def _assign_labels_by_model(
+    page, labels: list[TextLine], segments: list[Segment], bom_marks: set[str], context
+) -> dict[Segment, list[LabelFacts]]:
+    """Give labels to members with the trained matcher. A match scoring below the model's
+    confidence cutoff is not used: the label is reported as needing review instead of guessed.
+    If the model cannot load, the nearest-member rule is used and a warning says so."""
+    model, problem = _label_model()
+    if model is None:
+        context.warn(f"{problem}; labels were matched by the nearest-member rule")
+        return _assign_labels(labels, segments, bom_marks, context)
+    from app.matching.sheet import Beam, Label, Line, Sheet
+
+    facts = {f"L{i}": _label_facts(line, bom_marks) for i, line in enumerate(labels)}
+    sheet_labels = [
+        Label(f"L{i}", line.text, line.bbox, line.size, 90.0 if line.vertical else 0.0)
+        for i, line in enumerate(labels)
+    ]
+    by_id = {f"B{i}": segment for i, segment in enumerate(segments)}
+    beams = [Beam(key, s.x0, s.top, s.x1, s.bottom) for key, s in by_id.items()]
+    thin = [
+        Line(line["x0"], line["top"], line["x1"], line["bottom"])
+        for line in page.lines
+        if not _is_member_line(line)
+    ]
+    include = {key for key, value in facts.items() if not value.empty}
+    sheet = Sheet(context.sheet, sheet_labels, beams, thin)
+    matches, confidence = model.match(sheet, include=include)
+    assigned: dict[Segment, list[LabelFacts]] = {}
+    for key in include:
+        beam = matches.get(key)
+        text = facts[key].line.text
+        if beam is None:
+            context.warn(f"label '{text}' is not next to any member, so it was ignored")
+        elif confidence.get(key, 0.0) < model.confidence_cutoff:
+            context.warn(f"label '{text}' needs review: no member matched it with confidence")
+        else:
+            assigned.setdefault(by_id[beam], []).append(facts[key])
     return assigned
 
 

@@ -1,0 +1,3 @@
+data/
+# Figures redrawn from real drawing sets: kept local until reprinting is cleared.
+results/figures/real_*

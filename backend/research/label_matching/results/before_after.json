@@ -1,0 +1,372 @@
+{
+ "part_a_v4": {
+  "rule": {
+   "caught": 13,
+   "missed": 0,
+   "false_alarms": 0,
+   "clean_set_conflicts": 0,
+   "labels_sent_to_review": 0,
+   "seconds_per_sheet": 0.759810103310479,
+   "wall_seconds": 20.87583017349243
+  },
+  "model": {
+   "caught": 13,
+   "missed": 0,
+   "false_alarms": 0,
+   "clean_set_conflicts": 0,
+   "labels_sent_to_review": 0,
+   "seconds_per_sheet": 1.1075704097747803,
+   "wall_seconds": 29.401933670043945
+  }
+ },
+ "part_b_sample_redrawn": {
+  "sample": {
+   "rule": [
+    {
+     "caught": 7,
+     "of": 7,
+     "false_alarms": 0,
+     "labels_sent_to_review": 0,
+     "seconds": 0.18186211585998535,
+     "missed": [],
+     "false_alarm_details": [],
+     "value_mismatches": []
+    }
+   ],
+   "model": [
+    {
+     "caught": 4,
+     "of": 7,
+     "false_alarms": 3,
+     "labels_sent_to_review": 64,
+     "seconds": 1.2814788818359375,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-extra-beam-from-old-layout",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    }
+   ]
+  },
+  "S6": {
+   "rule": [
+    {
+     "caught": 1,
+     "of": 7,
+     "false_alarms": 3,
+     "labels_sent_to_review": 0,
+     "seconds": 0.20875978469848633,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-set-six-inches-low",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    },
+    {
+     "caught": 1,
+     "of": 7,
+     "false_alarms": 7,
+     "labels_sent_to_review": 0,
+     "seconds": 0.2161719799041748,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-set-six-inches-low",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-01 ['E-6:6B12', 'S-03', 'S-106:B/2-3']",
+      "STL-01 ['E-5:5B13', 'S-03', 'S-105:B/2-3']",
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 ['E-5:5G1', 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-6:6B12', 'S-03', 'S-106:B/2-3']",
+      "STL-05 ['E-5:5B13', 'S-03', 'S-105:B/2-3']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    },
+    {
+     "caught": 1,
+     "of": 7,
+     "false_alarms": 3,
+     "labels_sent_to_review": 0,
+     "seconds": 0.2136521339416504,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-set-six-inches-low",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 ['E-6:6B15', 'S-03']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    }
+   ],
+   "model": [
+    {
+     "caught": 1,
+     "of": 7,
+     "false_alarms": 7,
+     "labels_sent_to_review": 30,
+     "seconds": 1.2234721183776855,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-set-six-inches-low",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-01 ['E-4:4B24', 'S-03', 'S-104:3/C-D']",
+      "STL-01 ['E-4:4B26', 'S-03', 'S-104:3/D-E']",
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-4:4B26', 'S-03', 'S-104:3/D-E']",
+      "STL-05 ['E-4:4B24', 'S-03', 'S-104:3/C-D']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    },
+    {
+     "caught": 1,
+     "of": 7,
+     "false_alarms": 8,
+     "labels_sent_to_review": 20,
+     "seconds": 1.1171209812164307,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-set-six-inches-low",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-01 ['E-5:5B16', 'S-03', 'S-105:2/C-D']",
+      "STL-01 ['E-6:6B2', 'S-03', 'S-106:1/A-B']",
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-6:6B12', 'S-03', 'S-106:2/A-B']",
+      "STL-05 ['E-5:5B16', 'S-03', 'S-105:2/C-D']",
+      "STL-05 ['E-6:6B2', 'S-03', 'S-106:1/A-B']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    },
+    {
+     "caught": 1,
+     "of": 7,
+     "false_alarms": 7,
+     "labels_sent_to_review": 26,
+     "seconds": 1.004695177078247,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-set-six-inches-low",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-01 ['E-5:5B18', 'S-03', 'S-105:2/D-E']",
+      "STL-01 ['E-4:4B24', 'S-03', 'S-104:3/C-D']",
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-5:5B18', 'S-03', 'S-105:2/D-E']",
+      "STL-05 ['E-4:4B24', 'S-03', 'S-104:3/C-D']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    }
+   ]
+  },
+  "S8": {
+   "rule": [
+    {
+     "caught": 2,
+     "of": 7,
+     "false_alarms": 7,
+     "labels_sent_to_review": 0,
+     "seconds": 0.22951102256774902,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-01 ['E-5:5B2', 'S-03', \"S-105:A+15'/1-2\"]",
+      "STL-01 ['E-6:6B12', 'S-03', 'S-106:B/2-3']",
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-6:6B12', 'S-03', 'S-106:B/2-3']",
+      "STL-05 ['E-5:5B2', 'S-03', \"S-105:A+15'/1-2\"]"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    },
+    {
+     "caught": 4,
+     "of": 7,
+     "false_alarms": 3,
+     "labels_sent_to_review": 0,
+     "seconds": 0.21877217292785645,
+     "missed": [
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 ['E-6:6G7', 'S-03']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': 'W24x55', 'shop': None}"
+     ]
+    },
+    {
+     "caught": 1,
+     "of": 7,
+     "false_alarms": 7,
+     "labels_sent_to_review": 0,
+     "seconds": 0.22823882102966309,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-set-six-inches-low",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-01 ['E-6:6B26', 'S-03', \"S-106:D+15'/3-4\"]",
+      "STL-01 ['E-5:5B24', 'S-03', 'S-105:C/3-4']",
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-6:6B26', 'S-03', \"S-106:D+15'/3-4\"]",
+      "STL-05 ['E-5:5B24', 'S-03', 'S-105:C/3-4']"
+     ],
+     "value_mismatches": []
+    }
+   ],
+   "model": [
+    {
+     "caught": 2,
+     "of": 7,
+     "false_alarms": 4,
+     "labels_sent_to_review": 42,
+     "seconds": 0.9962010383605957,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-5:5G3', 'S-03', 'S-105:1/C-D']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    },
+    {
+     "caught": 3,
+     "of": 7,
+     "false_alarms": 6,
+     "labels_sent_to_review": 42,
+     "seconds": 1.098397970199585,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-01 ['E-5:5G3', 'S-03', 'S-105:1/C-D']",
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-5:5G3', 'S-03', 'S-105:1/C-D']",
+      "STL-05 ['E-5:5G2', 'S-03', 'S-105:1/B-C']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    },
+    {
+     "caught": 1,
+     "of": 7,
+     "false_alarms": 7,
+     "labels_sent_to_review": 40,
+     "seconds": 1.0872118473052979,
+     "missed": [
+      "steel-beam-detailed-too-light",
+      "steel-girder-detailed-heavier",
+      "steel-extra-beam-from-old-layout",
+      "steel-girder-set-six-inches-low",
+      "steel-girder-camber-dropped",
+      "steel-infill-beam-moved-two-feet"
+     ],
+     "false_alarm_details": [
+      "STL-01 ['E-4:4G6', 'S-03', 'S-104:2/B-C']",
+      "STL-01 ['E-4:4G11', 'S-03', 'S-104:3/C-D']",
+      "STL-01 ['E-5:5B10', 'S-03', 'S-105:1/D-E']",
+      "STL-02 ['S-03', \"S-106:C+15'/2-3\"]",
+      "STL-03 [\"E-5:A+10'/1-2\", 'S-03']",
+      "STL-03 [\"E-6:C+17'/2-3\", 'S-03']",
+      "STL-05 ['E-4:4G6', 'S-03', 'S-104:2/B-C']"
+     ],
+     "value_mismatches": [
+      "steel-infill-beam-missing: expected {'design': 'W16x31', 'shop': None}, got {'design': None, 'shop': None}"
+     ]
+    }
+   ]
+  }
+ }
+}

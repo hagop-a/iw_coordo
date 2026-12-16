@@ -37,6 +37,13 @@ class Settings(BaseSettings):
     # prompts. The assistant sends a whole project's findings, about 10k to 15k tokens.
     ollama_num_ctx: int = 32768
 
+    # How the drawing reader gives each label to a member: "rule" (the nearest member within
+    # 20 points) or "model" (the trained label matcher; needs the ml extra). Labels the model is
+    # not confident about are left unmatched and reported for review.
+    label_matcher: str = "rule"
+    # Empty means the frozen model in research/label_matching/models/.
+    label_model_path: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:
