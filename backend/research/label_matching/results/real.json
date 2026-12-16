@@ -7,20 +7,20 @@
    "false_match": 0
   },
   "real_nist_office_p30": {
-   "correct": 46,
-   "wrong": 5,
+   "correct": 47,
+   "wrong": 4,
    "unmatched": 0,
    "false_match": 0
   },
   "pooled": {
    "labels": 102,
    "sheets": 2,
-   "correct": 0.9215686274509803,
-   "wrong": 0.06862745098039216,
+   "correct": 0.9313725490196079,
+   "wrong": 0.058823529411764705,
    "unmatched": 0.00980392156862745,
    "false_matches": 0,
    "ci95": [
-    0.9019607843137255,
+    0.9215686274509803,
     0.9411764705882353
    ]
   }
@@ -33,20 +33,20 @@
    "false_match": 0
   },
   "real_nist_office_p30": {
-   "correct": 46,
-   "wrong": 5,
+   "correct": 47,
+   "wrong": 4,
    "unmatched": 0,
    "false_match": 0
   },
   "pooled": {
    "labels": 102,
    "sheets": 2,
-   "correct": 0.9215686274509803,
-   "wrong": 0.06862745098039216,
+   "correct": 0.9313725490196079,
+   "wrong": 0.058823529411764705,
    "unmatched": 0.00980392156862745,
    "false_matches": 0,
    "ci95": [
-    0.9019607843137255,
+    0.9215686274509803,
     0.9411764705882353
    ]
   }
@@ -59,34 +59,8 @@
    "false_match": 0
   },
   "real_nist_office_p30": {
-   "correct": 50,
-   "wrong": 1,
-   "unmatched": 0,
-   "false_match": 0
-  },
-  "pooled": {
-   "labels": 102,
-   "sheets": 2,
-   "correct": 0.9705882352941176,
-   "wrong": 0.029411764705882353,
-   "unmatched": 0.0,
-   "false_matches": 0,
-   "ci95": [
-    0.9607843137254902,
-    0.9803921568627451
-   ]
-  }
- },
- "Rule 4: sheet pattern": {
-  "real_new_smith_p17": {
-   "correct": 50,
-   "wrong": 1,
-   "unmatched": 0,
-   "false_match": 0
-  },
-  "real_nist_office_p30": {
-   "correct": 50,
-   "wrong": 1,
+   "correct": 51,
+   "wrong": 0,
    "unmatched": 0,
    "false_match": 0
   },
@@ -98,8 +72,34 @@
    "unmatched": 0.0,
    "false_matches": 0,
    "ci95": [
+    0.9607843137254902,
+    1.0
+   ]
+  }
+ },
+ "Rule 4: sheet pattern": {
+  "real_new_smith_p17": {
+   "correct": 50,
+   "wrong": 1,
+   "unmatched": 0,
+   "false_match": 0
+  },
+  "real_nist_office_p30": {
+   "correct": 51,
+   "wrong": 0,
+   "unmatched": 0,
+   "false_match": 0
+  },
+  "pooled": {
+   "labels": 102,
+   "sheets": 2,
+   "correct": 0.9901960784313726,
+   "wrong": 0.00980392156862745,
+   "unmatched": 0.0,
+   "false_matches": 0,
+   "ci95": [
     0.9803921568627451,
-    0.9803921568627451
+    1.0
    ]
   }
  },

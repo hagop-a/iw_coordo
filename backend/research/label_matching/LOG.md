@@ -274,3 +274,67 @@ past Rule 1's limit, and the model's misses go to review rather than to wrong ma
 itself. Count mistakes as "x of 7", not percentages: a case study.
 The plan's screenshots (4.8) are not done: the demo frontend reads exported data, and the model
 path is not the default.
+
+## Phase 3 results: LLM benchmark (`results/llm/llm_benchmark.md`)
+
+78 calls to `claude-opus-5-5` (default reasoning: adaptive thinking, effort medium; no tools),
+2026-12-15. Total cost $4.69 ($0.06 per sheet), 14 s per sheet (trained model: 0.1 s). No
+invalid replies; 99.9% of labels answered identically in all three runs.
+
+| Method (same 26 sheets) | Seen styles | Unseen styles | Real sheets |
+| --- | --- | --- | --- |
+| Rule 1 (Coordo today) | 87.7% | 60.1% | 93.1% |
+| Rule 4 (sheet pattern) | 99.8% | 89.9% | 99.0% |
+| Trained model v1 | 100.0% | 87.2% | 83.3% |
+| LLM, mean of 3 runs | 100.0% | 99.9% | 100.0% |
+
+**The LLM wins.** This is the plan's "An LLM wins" risk; its response is to compare cost, speed
+and privacy. The LLM costs about $0.06 and 14 s per sheet, against effectively free and 0.1 s
+for code, and it sends drawing contents to an outside service. It also sits against Coordo's
+rule that the LLM never computes geometry: matching a label to a beam is a geometric decision. A
+design that respects the rule: code matches first (Rule 4), and only labels the code is unsure
+of go to the LLM, as a suggestion a person confirms. Not built.
+
+**Answer-key correction (important).** The LLM's only real-sheet "miss" in all three runs was
+NIST L65. On inspection, the LLM was right and the hand-marked answer was wrong: L65 sits 4.7 pt
+from vertical beam B33, and I (Claude, marking) misread the overlay ID "B33" as "B23", a
+horizontal beam 110 pt away. Fixed to B33. Every real-sheet result was rescored, and the numbers
+above and in `results/real.md` use the corrected key. A full check of where rules disagree with
+the marks found no other error (the remaining disagreements are labels that short lines run
+into, where the marked beam is clearly right). This shows why you should re-check the marks
+yourself, independently.
+
+Also fixed: `real_eval.py` had its sheet column headers swapped (the sheets load in filename
+order: Smith before NIST). Pooled figures were unaffected.
+
+Corrected real-sheet results (correct of 51 per sheet):
+
+| Method | NIST office p.30 | New Smith p.17 | Pooled |
+| --- | --- | --- | --- |
+| Rule 1 | 47 | 48 | 93.1% |
+| Rule 2 | 47 | 48 | 93.1% |
+| Rule 3 | 51 | 49 | 98.0% |
+| Rule 4 | 51 | 50 | 99.0% |
+| Trained model v1 | 42 | 43 | 83.3% |
+| LLM (all 3 runs) | 51 | 51 | 100.0% |
+(The per-sheet columns in the earlier "Results so far" table were swapped and used the uncorrected
+L65 answer; the corrected table directly above replaces it.)
+
+## Post-hoc model v2 (mixed sides), clearly post-hoc
+
+Because the real-sheet failure was diagnosed on the test sheets, this is not a clean result; it
+tests the diagnosis. The generator gained `--mixed-sides 0.15`: in the training families, 15% of
+labels sit on the other side of their beam. New train and validation sets (`data/synthetic_v2`);
+the test sets are the same files as v1's. Same pipeline, no clue-removal runs
+(`experiment.py --tag v2_posthoc`): depth 6, threshold 0.02, cutoff 0.183, sha256 prefix
+`5811436265e1`. v1 is unchanged and stays the headline model.
+
+| Model | Seen styles | Unseen styles | S7 | S8 | Real sheets |
+| --- | --- | --- | --- | --- | --- |
+| v1 (frozen) | 100.0% | 83.9% | 65.9% | 92.1% | 83.3% (42 + 43 of 102) |
+| v2 post-hoc (mixed sides) | 100.0% | 83.4% | 68.4% | 88.3% | 97.1% (51 + 48 of 102) |
+| Rule 4, for reference | 99.5% | 90.1% | 98.4% | 75.3% | 99.0% |
+
+Reading: one generator change moves the real-sheet score from 83% to 97%, which confirms the
+diagnosis. The generator's habits matter more than the learning method. It does not fix the
+held-out styles (unseen 83%), and on real sheets v2 still trails Rule 4 by 2 labels.

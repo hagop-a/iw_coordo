@@ -68,7 +68,7 @@ class Member:
 
 
 class Builder:
-    def __init__(self, style: str, seed: int):
+    def __init__(self, style: str, seed: int, mixed_sides: float = 0.0):
         self.rng = random.Random(seed)
         self.style = style
         self.seed = seed
@@ -85,6 +85,10 @@ class Builder:
             self.gap = rng.uniform(2.5, 4.5) * self.text
         # Which side labels sit on: above horizontal beams and left of vertical ones, except S3.
         self.side = -1 if style == "S3" else 1
+        # Post-hoc v2 only: the share of labels drawn on the other side of their beam, as real
+        # drafters do. v1 (the frozen model) was trained with 0.
+        self.mixed_sides = mixed_sides
+        self.sheet_side = self.side
 
     # -- layout ---------------------------------------------------------------------------------
 
@@ -186,6 +190,9 @@ class Builder:
             leader, push = True, rng.uniform(1.5, 3.0) * self.text
 
         own = beams[index]
+        self.side = self.sheet_side
+        if self.mixed_sides and rng.random() < self.mixed_sides:
+            self.side = -self.sheet_side
         for _attempt in range(40):
             if self.style == "S1":
                 t = 0.5 + rng.uniform(-0.05, 0.05) if _attempt < 5 else rng.uniform(0.15, 0.85)
@@ -374,13 +381,18 @@ class Builder:
         return sheet, answers
 
 
-def generate(out: Path, divide: int = 1) -> None:
+def generate(
+    out: Path, divide: int = 1, mixed_sides: float = 0.0, splits: list[str] | None = None
+) -> None:
     for split, (styles, per_style, base) in SPLITS.items():
+        if splits and split not in splits:
+            continue
         count = 0
         for s, style in enumerate(styles):
             for i in range(max(per_style // divide, 1)):
                 seed = base + s * 10_000 + i
-                sheet, answers = Builder(style, seed).build(f"{split}_{style}_{i:04d}")
+                builder = Builder(style, seed, mixed_sides)
+                sheet, answers = builder.build(f"{split}_{style}_{i:04d}")
                 save(sheet, answers, out / split / "sheets", out / split / "answers")
                 count += 1
         print(f"{split}: {count} sheets")
@@ -390,8 +402,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=HERE / "data" / "synthetic")
     parser.add_argument("--divide", type=int, default=1, help="make 1/N of the sheets, for tests")
+    parser.add_argument("--mixed-sides", type=float, default=0.0, help="post-hoc v2 only")
+    parser.add_argument("--splits", nargs="*", help="only these splits")
     args = parser.parse_args()
-    generate(args.out, args.divide)
+    generate(args.out, args.divide, args.mixed_sides, args.splits)
 
 
 if __name__ == "__main__":

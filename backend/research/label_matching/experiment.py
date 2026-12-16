@@ -217,6 +217,7 @@ def main():
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--skip-ablation", action="store_true")
+    parser.add_argument("--tag", default="v1", help="model and results name; v1 is frozen")
     args = parser.parse_args()
     random.seed(0)
     started = time.time()
@@ -266,7 +267,7 @@ def main():
             if seed == SEEDS[0] and not removed:
                 model.confidence_cutoff = confidence_cutoff(model, splits["val"], rows["val"])
                 model.info = {"max_depth": depth, "seed": seed, "trained_on": "S1-S5, 1200 sheets"}
-                path = MODELS / "label_model_v1.pkl"
+                path = MODELS / f"label_model_{args.tag}.pkl"
                 model.save(path)
                 results["frozen_model"] = {
                     "path": str(path.relative_to(HERE)),
@@ -299,18 +300,19 @@ def main():
             }
         print(f"{name} done at {time.time() - started:.0f}s")
 
-    importance = feature_importance(rows, splits)
+    importance = feature_importance(rows, splits, MODELS / f"label_model_{args.tag}.pkl")
     results["feature_importance"] = importance
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "synthetic.json").write_text(json.dumps(results, indent=1))
-    (RESULTS / "synthetic.md").write_text(markdown(results))
+    name = "synthetic" if args.tag == "v1" else f"synthetic_{args.tag}"
+    (RESULTS / f"{name}.json").write_text(json.dumps(results, indent=1))
+    (RESULTS / f"{name}.md").write_text(markdown(results))
     print(markdown(results))
 
 
-def feature_importance(rows, splits) -> dict:
+def feature_importance(rows, splits, path: Path) -> dict:
     """Permutation importance on validation pairs: how much the pair-level log loss rises when
     one clue is shuffled. Measured on the frozen model."""
-    model = LabelModel.load(MODELS / "label_model_v1.pkl")
+    model = LabelModel.load(path)
     x = np.vstack([r.x for r in rows["val"] if r.rows])
     y = np.concatenate([np.asarray(r.targets) for r in rows["val"] if r.rows])
     rng = np.random.default_rng(0)

@@ -25,10 +25,20 @@ from app.matching.rules import RULES  # noqa: E402
 from app.matching.sheet import load_answers, load_sheet  # noqa: E402
 
 DATA = HERE / "data" / "real"
+SHEET_NAMES = {
+    "real_nist_office_p30": "NIST office p.30",
+    "real_new_smith_p17": "New Smith MS p.17",
+}
 
 
 def main():
-    model = LabelModel.load(HERE / "models" / "label_model_v1.pkl")
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", default="v1", help="v1 is the frozen model")
+    args = parser.parse_args()
+    model = LabelModel.load(HERE / "models" / f"label_model_{args.model}.pkl")
+    out_name = "real" if args.model == "v1" else f"real_{args.model}"
     items = [
         (load_sheet(p), load_answers(DATA / "answers" / p.name))
         for p in sorted((DATA / "sheets").glob("*.json"))
@@ -44,7 +54,10 @@ def main():
             counts = score(sheet, answers, matches)
             per_sheet.append(counts)
             results.setdefault(name, {})[sheet.sheet_id] = counts
-            if name in ("Rule 1: nearest beam, 20-point limit", "Trained model"):
+            if args.model == "v1" and name in (
+                "Rule 1: nearest beam, 20-point limit",
+                "Trained model",
+            ):
                 tag = "rule1" if name.startswith("Rule 1") else "model"
                 draw(
                     sheet,
@@ -67,13 +80,13 @@ def main():
             ),
         }
     results["review_at_cutoff"] = review
-    (HERE / "results" / "real.json").write_text(json.dumps(results, indent=1))
+    (HERE / "results" / f"{out_name}.json").write_text(json.dumps(results, indent=1))
     lines = [
         "# Real sheets",
         "",
         "Size labels matched to the right beam (correct / wrong / unmatched).",
         "",
-        "| Method | NIST office p.30 | New Smith MS p.17 | Pooled |",
+        "| Method | " + " | ".join(SHEET_NAMES[s.sheet_id] for s, _ in items) + " | Pooled |",
         "| --- | --- | --- | --- |",
     ]
     for name in methods:
@@ -93,7 +106,7 @@ def main():
         )
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     lines += ["", f"Model confidence cutoff {model.confidence_cutoff:.3f}: " + json.dumps(review)]
-    (HERE / "results" / "real.md").write_text("\n".join(lines) + "\n")
+    (HERE / "results" / f"{out_name}.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

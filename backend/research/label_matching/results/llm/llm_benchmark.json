@@ -1,0 +1,258 @@
+{
+ "sheets": [
+  "test_seen_S1_0022_crop",
+  "test_seen_S1_0007_crop",
+  "test_seen_S1_0031_crop",
+  "test_seen_S2_0021_crop",
+  "test_seen_S2_0034_crop",
+  "test_seen_S2_0008",
+  "test_seen_S3_0004_crop",
+  "test_seen_S3_0035_crop",
+  "test_seen_S3_0016_crop",
+  "test_seen_S4_0002_crop",
+  "test_seen_S4_0015_crop",
+  "test_seen_S4_0035_crop",
+  "test_seen_S5_0030_crop",
+  "test_seen_S5_0036_crop",
+  "test_seen_S5_0009_crop",
+  "test_unseen_S6_0008_crop",
+  "test_unseen_S6_0067_crop",
+  "test_unseen_S6_0007",
+  "test_unseen_S7_0024_crop",
+  "test_unseen_S7_0032_crop",
+  "test_unseen_S7_0090_crop",
+  "test_unseen_S8_0018_crop",
+  "test_unseen_S8_0073_crop",
+  "test_unseen_S8_0056_crop",
+  "real_new_smith_p17",
+  "real_nist_office_p30"
+ ],
+ "size_labels": 1113,
+ "model_seconds_per_sheet": 0.10417066170619084,
+ "model": "claude-opus-5-5",
+ "reasoning": "model default (adaptive thinking, effort medium); no tools",
+ "runs": 3,
+ "table": {
+  "Rule 1: nearest beam, 20-point limit": {
+   "generated, seen styles": {
+    "labels": 643,
+    "correct": 0.8771384136858476,
+    "wrong": 0.041990668740279936,
+    "unmatched": 0.08087091757387248,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "generated, unseen styles": {
+    "labels": 368,
+    "correct": 0.6005434782608695,
+    "wrong": 0.11684782608695653,
+    "unmatched": 0.2826086956521739,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "real sheets": {
+    "labels": 102,
+    "correct": 0.9313725490196079,
+    "wrong": 0.058823529411764705,
+    "unmatched": 0.00980392156862745,
+    "missing": 0.0,
+    "false_matches": 0
+   }
+  },
+  "Rule 2: nearest beam, no limit": {
+   "generated, seen styles": {
+    "labels": 643,
+    "correct": 0.8942457231726283,
+    "wrong": 0.04510108864696734,
+    "unmatched": 0.060653188180404355,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "generated, unseen styles": {
+    "labels": 368,
+    "correct": 0.8342391304347826,
+    "wrong": 0.125,
+    "unmatched": 0.04076086956521739,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "real sheets": {
+    "labels": 102,
+    "correct": 0.9313725490196079,
+    "wrong": 0.058823529411764705,
+    "unmatched": 0.00980392156862745,
+    "missing": 0.0,
+    "false_matches": 0
+   }
+  },
+  "Rule 3: optimal matching": {
+   "generated, seen styles": {
+    "labels": 643,
+    "correct": 0.9673405909797823,
+    "wrong": 0.03265940902021773,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "generated, unseen styles": {
+    "labels": 368,
+    "correct": 0.875,
+    "wrong": 0.125,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "real sheets": {
+    "labels": 102,
+    "correct": 0.9803921568627451,
+    "wrong": 0.0196078431372549,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   }
+  },
+  "Rule 4: sheet pattern": {
+   "generated, seen styles": {
+    "labels": 643,
+    "correct": 0.9984447900466563,
+    "wrong": 0.0015552099533437014,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "generated, unseen styles": {
+    "labels": 368,
+    "correct": 0.8994565217391305,
+    "wrong": 0.10054347826086957,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "real sheets": {
+    "labels": 102,
+    "correct": 0.9901960784313726,
+    "wrong": 0.00980392156862745,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   }
+  },
+  "Trained model": {
+   "generated, seen styles": {
+    "labels": 643,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "generated, unseen styles": {
+    "labels": 368,
+    "correct": 0.8722826086956522,
+    "wrong": 0.057065217391304345,
+    "unmatched": 0.07065217391304347,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "real sheets": {
+    "labels": 102,
+    "correct": 0.8333333333333334,
+    "wrong": 0.0392156862745098,
+    "unmatched": 0.12745098039215685,
+    "missing": 0.0,
+    "false_matches": 0
+   }
+  },
+  "LLM: claude-opus-5-5 (run 1)": {
+   "generated, seen styles": {
+    "labels": 643,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "generated, unseen styles": {
+    "labels": 368,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "real sheets": {
+    "labels": 102,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   }
+  },
+  "LLM: claude-opus-5-5 (run 2)": {
+   "generated, seen styles": {
+    "labels": 643,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "generated, unseen styles": {
+    "labels": 368,
+    "correct": 0.9972826086956522,
+    "wrong": 0.002717391304347826,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "real sheets": {
+    "labels": 102,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   }
+  },
+  "LLM: claude-opus-5-5 (run 3)": {
+   "generated, seen styles": {
+    "labels": 643,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "generated, unseen styles": {
+    "labels": 368,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   },
+   "real sheets": {
+    "labels": 102,
+    "correct": 1.0,
+    "wrong": 0.0,
+    "unmatched": 0.0,
+    "missing": 0.0,
+    "false_matches": 0
+   }
+  }
+ },
+ "llm_mean_correct": {
+  "generated, seen styles": 1.0,
+  "generated, unseen styles": 0.9990942028985508,
+  "real sheets": 1.0
+ },
+ "llm_invalid_replies": 0,
+ "llm_agreement_all_runs": 0.9991015274034142,
+ "llm_cost_per_sheet_usd": 0.060080358974358976,
+ "llm_seconds_per_sheet": 14.082684672795809,
+ "llm_total_cost_usd": 4.686268,
+ "run_dates": [
+  "2026-12-15"
+ ]
+}
