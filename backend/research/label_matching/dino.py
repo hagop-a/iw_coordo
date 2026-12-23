@@ -32,7 +32,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE))
 
 from experiment import fit, load_split, summarize  # noqa: E402
-from llm_bench import build_test_set  # noqa: E402
+from llm_bench import build_test_set, totals  # noqa: E402
 from llm_bench import score as score_sheet  # noqa: E402
 
 from app.matching.model import LabelModel, sheet_rows  # noqa: E402
@@ -164,7 +164,8 @@ def groups(items, per_sheet):
             else ("unseen styles" if style in ("S6", "S7", "S8") else "seen styles")
         )
         out[key].append(counts)
-    return {k: summarize(v)["correct"] if v else None for k, v in out.items()}
+    # Accuracy (recall) plus precision and F1, from the same totals() the LLM benchmark uses.
+    return {k: totals(v) if v else None for k, v in out.items()}
 
 
 def main():
@@ -214,6 +215,8 @@ def main():
     result = {
         "training_sheets": len(train),
         "training_pictures": int(len(y_train)),
+        "test_sheets": len(test),
+        "real_test_sheets": sum(s.meta.get("style") == "real" for s, _ in test),
         "dino_settings": {"C": c, "no_match_threshold": threshold, "val_correct": best[0]},
         "DINOv2 (frozen) + logistic layer": dino,
         "Trained model, same 100 sheets": tree,
@@ -223,7 +226,10 @@ def main():
         "# DINOv2 version (plan option 8A)",
         "",
         f"Trained on {len(train)} sheets ({len(y_train)} pictures); tested on the LLM benchmark "
-        "sheets (crops of generated sheets, and the real sheets).",
+        f"sheets ({len(test)}: crops of generated sheets, and {result['real_test_sheets']} real "
+        "sheets).",
+        "",
+        "Each cell: precision / recall / F1, in percent (recall is the accuracy used elsewhere).",
         "",
         "| Method | Seen styles | Unseen styles | Real sheets |",
         "| --- | --- | --- | --- |",
@@ -233,7 +239,9 @@ def main():
         lines.append(
             f"| {name} | "
             + " | ".join(
-                f"{100 * row[g]:.1f}%" for g in ("seen styles", "unseen styles", "real sheets")
+                f"{100 * row[g]['precision']:.1f} / {100 * row[g]['recall']:.1f} / "
+                f"{100 * row[g]['f1']:.1f}"
+                for g in ("seen styles", "unseen styles", "real sheets")
             )
             + " |"
         )

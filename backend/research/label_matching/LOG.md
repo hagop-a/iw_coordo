@@ -467,3 +467,408 @@ From now on, Claude test, pilot and smoke-test calls use `claude-haiku-5-5`. `ll
 uses Haiku unless `--final` is given, and test replies go to their own file
 (`raw_replies_test.jsonl`) so they never mix with benchmark results. The rule is also in
 CLAUDE.md's conventions. All benchmark results so far used `claude-opus-5-5` on purpose.
+
+## Roboflow Beam Plan download, first look (Dec 16)
+
+- Export `Beam Plan.v1i.coco-segmentation`, copied to `data/beam_plan/` (git-ignored). License CC BY 4.0.
+  No preprocessing or resize.
+- 388 images from 232 source documents, mostly 3309x2339 (A3 at about 200 dpi); 57 are 6623x4678.
+- **The annotation file has 0 annotations** (one category, `beam`). This version has no human beam boxes.
+  The format choice doesn't matter; the version itself is unlabeled.
+- The images are Australian residential framing plans (timber and steel). Clean renders of digital
+  PDFs, not scans. Members are labelled with marks (`B1-3`, `L1-2`, `R1`), with sizes in a schedule.
+  The text is crisp, so OCR should do well.
+
+## Roboflow Structural-Drawing-Detection 4 (v10), first look (Dec 16)
+
+- Copied to `data/structural_drawing_4/` (git-ignored). License CC BY 4.0. Splits: train 482, valid 93,
+  test 54 images.
+- Human boxes: 69,936 in total. Beam 25,326, wall 34,886, column 9,724; one unused category,
+  `beams-qP0a`. Every image has boxes, with a median of about 85 per image. The boxes are axis-aligned
+  rectangles; segmentation outlines exist for about 490 of them.
+- **Every image is 880x880, a whole sheet squashed.** A label is about 3 px tall, so text is
+  unreadable and OCR is impossible on this export. The README lists no augmentation, but the size
+  says the images were resized, either on upload or in the version's preprocessing.
+- The drawings are Korean structural plans for concrete apartment buildings, real scans with scan
+  noise. Members are marked like `WB1`, `G1`, `LB1`.
+- The splits share source documents: `seochoseongdwi` and `-2-101-200` appear in all three. So the
+  dataset's own test split is not a clean test across projects.
+
+## SDD4 full-size export, check (Dec 16)
+
+- `data/structural_drawing_4_fullsize/` (git-ignored) is the same 629 images and boxes as v10, now
+  mostly 2977x2105 or 2106x1489, with 5 at 9926x7020. The text is readable: steel marks such as
+  `OSG100`, `OSHB10`, `OLB6`, `OB1` and `OWG1` are crisp.
+- The user's `drawing_types.csv` counts 37 steel, 25 part steel, 8 concrete with a few steel parts,
+  and 559 concrete. The 62 steel and part-steel drawings carry 6,710 human beam boxes.
+- They come from few sources. The 37 steel drawings come from 4 documents (18, 11, 7 and 1 pages).
+  The part-steel drawings come mainly from Magok MICE (14), plus single pages of `-1-_-pdf`.
+  Any split must be by source document.
+- **The beam boxes are incomplete.** On steel sheet `001_-_part01_p339-336_p001`, only the steel
+  infill bays (`OSG100`, `OSB100`, `OSHB10`) are boxed. The `OB1`, `OWG1` and `OLB6` beams, and the
+  braced perimeter beams, have no boxes. So "box = beam, no box = not a beam" does not hold. Before
+  using any drawing as a beam-finding test, check by eye whether its boxes cover every beam.
+- Members are labelled with marks, not sizes; sizes would be in a schedule.
+
+## SDD4 full size: added beam boxes from the user's browser-Claude pass (Dec 16)
+
+- Read `data/structural_drawing_4_fullsize/README.md` (written by the user's browser Claude), which
+  follows up the incomplete-box finding above (my example sheet `001_-_part01_p339-336_p001` is #238).
+- New files `*/_annotations_completed.coco.json`. Checked by script: original entries are identical
+  and come first, and the images and categories are unchanged. **106 added boxes** (105 train,
+  1 test on #250, 0 valid), all category 1 (beam), all flagged `"added": true`, ids unique, all
+  inside their images. The per-drawing counts match the README table (#238 +52: the braced outer
+  frame). I looked at `before_after/1_roof_238_240.jpg`: the green boxes sit on the drawn beams.
+- Only the 37 steel plans were checked. Treat "no box" as "probably not a steel beam" on those 37,
+  and as unknown on the other 592, including the 25 part-steel sheets.
+- Still unboxed on the 37: some core concrete beams (`OB1`, `OB11`, `OWG1` on #238; note that `OB1`
+  *is* boxed on #240, so the labellers weren't consistent), the `VT` trusses, and stair framing.
+  Some wrong original boxes remain (#443 on a beam list row, #435 on a text label); slanted members
+  have loose axis-aligned boxes (#437).
+- 29 of the 106 are judgment calls (#341, #342, #347, #436). Decided by the user: kept, marked
+  `"uncertain": true` (verified: exactly 29, all in train, all added boxes). Scoring ignores them:
+  missing one is not a miss, and a find that matches only an uncertain box is not a false alarm.
+  Finds are matched to certain boxes first. 77 added boxes count. Implemented in `beam_score.py`
+  (IoU matching, uncertain boxes ignored, `recall_only` for drawings whose boxes weren't checked;
+  self-check passes).
+- Source documents for splits: {#238-255, #341-347} (likely one project, keep together), #435,
+  #436-449. `ODS`, `MDS` and `DS` marks are slab marks, not beams.
+- If used in the paper: say 106 beam boxes were added to the published CC BY 4.0 labels.
+
+## SDD4: label-to-beam marking prepared for another Claude (Dec 16)
+
+- `prep_sdd4_marking.py` writes `data/sdd4_scan_test/<number>/` for the 37 steel plans: an
+  overview, overlapping 1100 px full-resolution tiles with every beam box numbered (numbers near a
+  beam end, so they don't cover labels; uncertain boxes in orange), unmarked copies of each tile,
+  and `beams.csv`. 201 MB, git-ignored. Beam counts range from 8 (#241) to 242 (#437).
+- `sdd4_marking_task.md` (repo root, untracked) gives the user's desktop or browser Claude the task:
+  write `answers.csv` per drawing (`label_text, beam, tile, note`), recording only labels it is
+  confident about. It skips whole drawings it can't do reliably, calibrates on #240 and #436
+  first, and deletes everything if the user's check finds more than a few mistakes.
+- **Status of its output:** silver. It's a pre-fill for the user's hand-checked test drawings, and
+  possible training data. Never test answers on their own.
+- Later, OCR output is linked to these answers by matching `label_text` to OCR text near the named
+  beam, so the other Claude doesn't need to give coordinates.
+
+## SDD4 marking: results from the other Claude (Dec 16)
+
+- All 37 drawings have `answers.csv`, none skipped. 3,412 rows; 45 are `none`, and 168 were filled
+  in by a user-approved pattern rule (label partly covered, inferred from the sister beams). About
+  68 labels were left out. Its summary is in `data/sdd4_scan_test/SUMMARY.md`; check pictures are
+  in `check_pictures/`.
+- My script check: the columns are right in every file. Every beam number exists, and every beam is
+  on the tile named. 3,359 of 3,672 beams have a label; 8 beams have 2 or more; 3 rows point at
+  uncertain boxes. No grid, dimension, slab or truss marks were recorded as member labels.
+  193 distinct label texts.
+- My spot check of #250 tile r2c2 (about 40 rows): no wrong matches found. Wall marks (`OW*`) and
+  slab marks were correctly skipped. `OLB11` on B112 is recorded from tile r2c1.
+- Caveats: still silver. The same model wrote and checked the answers, and my spot check is also
+  Claude, so it isn't independent either. #242 and #244-253 were seeded from #243, and #444-449 from
+  #443, so one error can repeat across sister floors. The 168 pattern-filled labels were inferred,
+  not read; leave them out of any gold test unless the user confirms them. The sister floors are
+  near duplicates, so a test should use one sheet per group.
+
+## SDD4: OCR on all 37 steel plans (Dec 16)
+
+- **Tesseract (OCRmyPDF 17.15.1, Tesseract 5.5.5)**, `--image-dpi 200 -l eng --psm 11 --optimize 0`,
+  plus a pass on the image turned 90 degrees. Searchable PDFs are kept as `ocr.pdf` and
+  `ocr_rot90.pdf` in each folder. **Only 10.4% of marked labels were read exactly** (355 of 3,412).
+  On #250 and #444 I tried psm 12, upscaling 2x and 3x, and erasing long lines first; the best was
+  34%. Tesseract misses text that sits on linework. Dropped.
+- **Apple Vision** (macOS Live Text engine, via `ocrmac` installed into the venv with uv) on
+  overlapping 1100 px tiles, in two orientations: `ocr_vision.py` writes `ocr_vision.json` per
+  drawing (text, box in full-size pixels, angle, confidence). 21,583 words; about 2 minutes for all
+  37. Vision reads sideways text in either pass, so the passes are merged and each word's angle is
+  set from its box shape. On the first run the angle was the pass, which was wrong; fixed.
+- **Scored against the 3,367 marked labels that name a boxed beam** (silver answers): a word with
+  exactly the label's text within 80 px of the named beam was found for 70.0%. Another 15.9% match
+  after treating `0` as `O` (for example `0SB0` for `OSB0`), and 2.9% are inside a longer word
+  (`OW1BOLB3`). **11.2% are missing.** Some misses are misreads of similar marks (`OSB1` as
+  `OSB3`, `OSG1` as `OSCG1`). Exact hits are at a median gap of 0 px from their beam, and 15 px at
+  the 90th percentile. Angles agree with beam direction 98.9% of the time (1,915 of 1,934 on
+  clearly horizontal or vertical beams). By drawing, the exact rate ranges from 52% (#343) to 100%.
+- Implication: on scans, about 11% of labels are lost before matching starts, and about 16% need a
+  `0` to `O` correction. That correction is easy to make in code for member marks.
+
+## SDD4 scan label-matching benchmark (Dec 16)
+
+- Ran `scan_eval.py` over all 37 steel drawings using the Apple Vision OCR words, human beam boxes,
+  and 3,367 silver answer rows naming a boxed beam. OCR linked 2,669 rows (79.3%); 698 were lost
+  before matching. Full per-method and per-drawing counts are in `results/scans.json`, with the
+  readable summary in `results/scans.md`.
+- On linked labels, Rule 1 and Rule 2 each scored 72.0%, Rule 3 76.9%, Rule 4 77.7%, model v1
+  67.1%, and model v2_posthoc 75.9%. End-to-end accuracy (OCR losses count as misses) was 57.1%,
+  57.1%, 60.9%, 61.6%, 53.2%, and 60.2%, respectively.
+- **Provisional only:** the 37 answer files are Claude-generated silver labels, not independently
+  checked ground truth. Their source floors include near-duplicate sister sheets and 168 pattern-
+  inferred labels. Model v2 is explicitly post-hoc (see above), so do not call these scores a clean
+  held-out model comparison. The reported resampling range resamples sheets, not source projects,
+  and is too narrow because same-project drawings are correlated.
+- The script also emitted a joblib warning about detecting physical CPU cores; it fell back to the
+  logical-core count and completed normally.
+
+## Data-analysis completion review (Dec 16)
+
+The user asked what remains to complete the project in terms of data analysis. The current
+synthetic and vector-PDF analysis is substantially complete. The scan benchmark is exploratory:
+its 3,412 label-to-beam answers were generated by Claude and have not been independently checked,
+so its scores are not validated performance estimates.
+
+Priority work for defensible scan results:
+
+1. Create a small independently checked gold set of label-to-beam matches and OCR text. Select
+   drawings by source project to avoid near-duplicate sister floors crossing evaluation groups.
+   Proposed drawings 240, 343, 435, 436 and 443 need source-group review before they are treated
+   as independent.
+2. Re-run the scan comparison on the checked answers. Report OCR coverage, matching accuracy on
+   recognized labels, and end-to-end accuracy separately from silver-set results.
+3. Account for clustering by source project. The current confidence ranges resample drawings,
+   even though same-project sheets are correlated; with few projects, report project-level
+   results and frame the scan test as a case study.
+4. Manually audit the OCR-to-answer linking (text normalization and 80 px proximity), including
+   0/O confusions, combined words, and labels near neighboring beams.
+5. Bound the claim: the scan benchmark supplies human beam boxes, so it evaluates OCR and label
+   matching conditional on beam locations. It does not evaluate beam detection from raw scans.
+6. Update `RESULTS.md` with methods and findings if the gold set is completed. Keep model v1 as
+   the clean comparison; v2 is post-hoc. Document the dataset source/license and the 106 added
+   beam boxes.
+
+If the scan set remains exploratory, label it clearly as provisional and keep claims focused on
+the validated synthetic and vector-PDF study. The most important remaining step for validated
+scan conclusions is independent human-checked answers.
+
+The user also requested that substantive project work, decisions, results, and actionable analysis
+be recorded in Markdown for later reference. This instruction is recorded in the project `AGENTS.md`.
+
+## Clarification of the user's original scope choices (Dec 16)
+
+In `plan24hr.md`, the user's recorded choice for overall scope (#1) is “start with A, move to B
+with additional time”: build the minimum first, then expand to the core scope if time permits.
+The same staged choice is recorded for real sheets (#5): start with two, then expand toward five
+if time allows. For DINOv2 (#8), the plan also says start with A and move to B with additional
+time; this is separately listed as an if-time-available extension. The choices that were already
+specified without staging are gradient-boosted trees (#2 A), random layouts (#3 B), hidden style
+families (#4 B), coordinates-as-text for LLM input (#6 A), and model-with-confidence-cutoff
+integration (#7 B). The plan does not say that Part B should be the primary focus over Part A;
+it says to begin with A and expand when time permits.
+
+## Current status against plan choices (Dec 16)
+
+The checkboxes in `plan24hr.md` were not maintained as implementation progressed. Current status
+from the code, result files, and work log:
+
+| # | Choice | Status | Remaining |
+| --- | --- | --- | --- |
+| 1 | B: core scope, staged from A | Part A/minimum is substantially complete; Coordo integration and its before/after evaluation exist. | Finish the B extensions: multi-provider LLM comparison and five real sheets. |
+| 2 | A: gradient-boosted trees | Done. | None for this choice. |
+| 3 | B: random layouts | Done. | None for this choice. |
+| 4 | B: hide whole style families | Done. Hidden-family and leave-one-family-out analyses are recorded. | None for this choice. |
+| 5 | B: five real sheets, staged from two | Four sheets are evaluated (NIST, Smith, OSU, Woodbridge). | Fifth sheet, Loudoun, was not obtained. The plan's author-marking and independent-agreement checks also remain; current keys were marked by Claude. |
+| 6 | A: coordinates as LLM input | Done for the Claude benchmark; prompt and geometry-as-text path are implemented. | Run comparable OpenAI and DeepSeek benchmarks to meet the three-provider B scope; the planned Anthropic Woodbridge run 3 is also missing. |
+| 7 | B: integrate model with confidence cutoff | Done in Coordo, including a before/after evaluation. | Plan's paired screenshots have not been located in the result artifacts; add them if still needed for the paper. |
+| 8 | A: frozen DINOv2 plus small layer, if time | Done and evaluated; it underperformed the coordinate methods. | No reason in current results to spend time on option B/C fine-tuning; keep as future work unless the user changes scope. |
+
+Other explicit plan items still open: ask Professor Singh to approve the question and advise on AI
+disclosure; independently verify real-sheet answer keys (and repeat one marking for agreement);
+obtain Loudoun if pursuing the full five-sheet target; and finish paper figures/citations. The
+separate SDD4 scan benchmark is additional exploratory work and does not substitute for the plan's
+vector-PDF real-sheet evaluation.
+
+Loudoun source/download location: the plan links to the Loudoun Elementary School structural bid
+set, page 8, at
+`https://go.boarddocs.com/vsba/loudoun/Board.nsf/files/BN7SFX728853/$file/04%20ES29%20Bid%20Set%20-%20Structural.pdf#page=8`.
+The server returned HTTP 403 when downloaded directly. If obtained manually in a browser, save it
+as `backend/research/label_matching/data/real_pdfs/loudoun_es.pdf`.
+
+Follow-up file check: `loudoun_es.pdf` is not present in `data/real_pdfs/`, and no Loudoun-named
+file is present in the repository. The fifth real-sheet plan item remains open.
+
+Save-path clarification: `backend/` is a folder inside the project root `iw_coordo/`, not a
+separate root. The full target is
+`/Users/hagopalajajian/iw_coordo/backend/research/label_matching/data/real_pdfs/loudoun_es.pdf`.
+
+Second follow-up file check: `loudoun_es.pdf` is still absent from the target directory and no
+Loudoun-named file is present in the repository.
+
+Downloads search: found `/Users/hagopalajajian/Downloads/loudoun_es.pdf`. It has not been copied
+into the project data directory yet.
+
+The user asked to place it in the repository. Copied it to
+`backend/research/label_matching/data/real_pdfs/loudoun_es.pdf` (5.8 MB, recognized as PDF 1.3)
+and added its source URL and page 8 to `data/real_pdfs/SOURCES.md`. Contents and page layout have
+not yet been checked against the planned Loudoun drawing.
+
+## Additional LLM benchmark candidates (Dec 16)
+
+The user's proposed OpenAI and DeepSeek additions complement the existing Claude run and meet the
+plan's intended three-provider comparison. If adding a fourth provider, prioritize Google Gemini
+for a distinct provider family. Google currently lists `gemini-3.8-flash` as a stable API model;
+record the exact API model ID and run date. Use the same coordinate/text input, prompt, sheets,
+and scoring to preserve a fair comparison. Source: [Gemini API model list](https://ai.google.dev/gemini-api/docs/models).
+
+Other useful experiments, if scope allows:
+
+- Compare a smaller Claude tier with the existing Opus run to measure the cost/quality tradeoff
+  within one provider. Keep it separate from the cross-provider comparison.
+- After independently checking scan answer keys, run a separate vision track on scan crops. That
+  asks whether a model can read and associate labels from images; it is a different task from the
+  current text-coordinate benchmark and must not be pooled with it.
+- A local Ollama model could test the privacy and cost case, but should be presented as a local
+  deployment baseline rather than another frontier-provider comparison.
+
+DeepSeek's current `deepseek-flash` alias was updated to a newer model on 2026-12-14 without an
+API name change. Record the exact served version if exposed, or at minimum pin the alias and date
+in the report so the result is reproducible. Source: [DeepSeek API change log](https://api-docs.deepseek.com/updates/).
+
+## Loudoun ES p.8: finished the run Codex started (Dec 16)
+
+- Codex (usage limit hit mid-task) had: added `real_loudoun_es_p8` to `real_extract.py`
+  (page 8, beam width 0.47, fixed region `[152, 482, 232, 642]` in Area D, chosen before any
+  matcher ran), extracted it (53 beams), written an AI first-pass key (32 labels, 3 unclear), added
+  it to `real_eval.py`, and run the comparison. Rules 3 and 4 came out *below* Rule 1 (22/32 and
+  21/32 vs 23/32).
+- Cause: extraction. At the default 8 pt join gap, vertical beams that stop 3-4 pt short of each
+  girder were joined across girders. One "beam" (old B35) carried five labels, and the infill
+  rows carried four W8X15 labels each, so the rules' two-labels-per-beam limit forced errors.
+  The infill beams (0.47 pt, 3.7-17 pt long) were under the 24 pt minimum length and dropped, so
+  labels L22, L24, L25 and L33 had no beam (Codex marked three of them unclear).
+- Fix: per-sheet `join_gap: 2.0` and a new per-sheet `min_beam: 3.0` (`extract` reads
+  `spec.get("min_beam", MIN_BEAM)`). Loudoun now has 136 beams. The other four sheets re-extract
+  byte-identical (md5 checked).
+- Re-marked all 35 size labels from renders at 900-1400 dpi; none unclear. Codex's key is replaced
+  (its beam ids belonged to the faulty extraction). L7 (W8X15) and L17 (W10X17) reach their beams
+  by leader arrows; L17's beam is the 3.7 pt piece.
+- Results on Loudoun: Rule 1 25/35 (8 unmatched by its 1 pt tie rule), Rule 2 25/35, Rule 3 32/35,
+  Rule 4 33/35, model v1 24/35, v2 29/35 (v2 was frozen before Loudoun, so this is a clean test).
+  Pooled over 5 sheets (218 labels): Rule 1 83.9%, Rule 3 95.4%, Rule 4 95.4%, v1 78.4%, v2 89.0%.
+  `RESULTS.md` Table 2 updated; the 4-sheet figures are kept in a note.
+- Not done: the LLM on Loudoun. A benchmark run needs `--final` (Opus) and API credit; per the
+  user's rule, a Haiku pilot comes first. The answers are still Claude-marked and need the
+  author's check, like the other four.
+
+## LLM benchmark: four providers (Dec 16)
+
+- **Providers in `llm_bench.py`:** anthropic (SDK); openai, deepseek, deploy and gemini through
+  one OpenAI-compatible call. `deploy` is DeepSeek hosted by Deploy
+  (`https://api.deploy.com/api/v1`, `deepseek-ai/deepseek-v4.1-flash-1214`, key
+  `DEPLOY_API_KEY`). `gemini` uses Google's OpenAI-compatible endpoint (`GEMINI_API_KEY`,
+  `GEMINI_MODEL`). Keys are only in the git-ignored root `.env`, never printed. They were pasted
+  in chat, so the user should rotate them.
+- **Keys:** the first OpenAI paste was the key's settings page, not the secret. The first
+  DeepSeek paste (an access-key pair) was rejected by api.deepseek.com. The Deploy secret works
+  as a bearer key.
+- **Chosen by the user:** `gpt-5.5` and Gemini 3.5 Flash. On the free tier, Gemini Pro models
+  returned quota errors. After the user added billing, Pro works, but the benchmark stayed on
+  Flash for consistency.
+- **Pilots** on 2 validation sheets each: Gemini 3.5 Flash 95/95, gpt-5.4-nano 4/95 (only a
+  connection check), Deploy DeepSeek 95/95.
+- **New in `llm_bench.py`:**
+  - Precision, recall and F1 in `totals()` for every method. Precision counts all matches
+    returned, including false matches; recall equals the old accuracy.
+  - Per-call `settings` (provider, base URL, requested model, prompt sha256, max tokens,
+    sampling, reasoning, tools) and `attempts`.
+  - `with_retries`: retries 429, timeouts and 5xx with growing waits, honouring Retry-After. It
+    stops at once on quota or credit errors. SDK retries are off, so attempts are counted.
+  - Report counts of unreadable replies (scored as misses, not skipped), beam ids not on the
+    sheet, and labels left out of replies.
+- **Failed calls along the way, all re-run to completion:**
+  - Gemini: 62 hit the free-tier limit of 20 requests a day. Re-run after billing.
+  - OpenAI: 15 hit 429s that were really `credit_balance_exhausted`. Re-run after the user added
+    credit.
+  - Claude: Loudoun runs 1-3 and Woodbridge run 3 were run with `--final` ($0.45).
+  - **All four models: 87/87 calls.**
+- **Results** (mean precision / recall / F1, real sheets):
+  - Claude Opus 5.5: 99.5 / 100.0 / 99.8
+  - DeepSeek v4.1 Flash: 99.2 / 99.7 / 99.5
+  - GPT-5.5: 96.8 / 99.5 / 98.1
+  - Gemini 3.5 Flash: 99.5 / 100.0 / 99.8
+  - Rule 4: 91.2 / 95.4 / 93.3
+  - Trained model v1: 83.5 / 78.9 / 81.1
+
+  Unseen-style recall: 99.9, 99.9, 99.1, 96.5 vs Rule 4 89.9. Gemini had 1 unreadable reply
+  (garbled key, repeated label, invented beam "B39-1"), counted as its error. `RESULTS.md`
+  Table 3 is rewritten.
+- **Answer-key correction:** Claude disagreed with my Loudoun key on L17 and L23 in all three
+  runs. A 2400 dpi zoom showed the leader starts at L23, so the key was corrected and the real
+  evaluations were rerun. Pooled: v1 78.9%, v2 89.4%; the rules are unchanged.
+
+## DINOv2 rerun on the current 29-sheet set (Dec 16)
+
+- Why: the first DINOv2 run (Dec 15) was scored on the 28-sheet LLM set, with only 4 real sheets
+  and accuracy only. All other tables now use 5 real sheets and precision, recall and F1.
+- Moved the stale test-embedding cache to `data/dino/test_28sheets_4real.npz`. The train and val
+  caches are reused; their inputs are unchanged. `dino.py` now scores with `llm_bench.totals`
+  and writes precision / recall / F1. It took 48 s, with no API calls.
+- Results (precision / recall / F1):
+  - DINOv2: seen 96.2 / 95.0 / 95.6, unseen 80.6 / 77.7 / 79.1, real 63.2 / 59.2 / 61.1.
+  - Gradient-boosted model on the same 100 sheets: 100.0 / 99.2 / 99.6, 93.5 / 85.9 / 89.5,
+    85.9 / 81.2 / 83.5.
+  - Generated results are identical to the first run. Real recall moved from 63.9 to 59.2
+    (DINOv2) and from 82.0 to 81.2 (tree) with Loudoun added. The conclusion is unchanged.
+- `RESULTS.md` Table 6 now shows the full table and keeps the first run's numbers in a note. The
+  summary line now speaks of four LLMs.
+
+## Paper draft (Dec 16)
+
+- LaTeX draft in `paper/latex/` (main.tex, sections/*.tex, references.bib, figures/), built from the
+  official IW template (`IWreport.zip`; its bundled old `etoolbox.sty` was removed because it clashes
+  with current LaTeX). Compiles with `~/.local/bin/tectonic main.tex`: 38 pages (about 34 of body,
+  3 of references, 1 appendix), 12 pt, double-spaced, 1-inch margins.
+- Written in the author's voice, with no section on AI assistance (the user will cover that
+  separately). Three red `[TODO: ...]` markers remain: who marked and checked the answer keys, the
+  answer-key limitation after the hand check, and the code repository link.
+- Corrections found while gathering numbers:
+  - `RESULTS.md` said 19 real-sheet labels were unclear; the answer files have 12 (OSU 1, Woodbridge
+    11). The 19 had counted OSU's 7 column labels. Fixed.
+  - `RESULTS.md` Table 2 still said the LLM was not run on Loudoun; updated with Claude 35/35 in
+    every run (GPT-5.5 35, 35, 33; DeepSeek 35, 33, 35; Gemini 35 each).
+  - "OSU" is Oklahoma State University's College of Osteopathic Medicine at the Cherokee Nation
+    (cherokeebids.org, Aug 2019; that link now returns 404), not Ohio State. `SOURCES.md` now
+    records the OSU and Woodbridge sources.
+  - The New Smith set carries a TMP Architecture notice restricting use, so no figure of it should
+    be reprinted without permission. The paper uses only generated-sheet figures.
+- Bibliography entries marked `% VERIFY` in `references.bib` came from web search and need author,
+  title or venue checks: ArchCAD-400K, the arXiv 2608.17237 framing-plan paper, DrawingVQA,
+  VectorGraphNET, Weinman 2017 pages, mapKurator authors, arXiv 2507.08458, the MDPI schematics
+  paper, the Heriot-Watt thesis, US patent 12,288,411, CALBC, and the OSU link.
+
+## Paper draft 2 (Dec 16)
+
+- Draft 1 is preserved in `paper/draft1/` (PDF, main.tex, sections). Draft 2 is `paper/latex/`
+  (`main.tex`, `sec/*.tex`), compiled to `paper/latex/main.pdf` and copied to `paper/draft2.pdf`:
+  43 pages (38 of body, then references and appendices).
+- New analyses for draft 2, all on the 218 real labels (script run inline, not saved):
+  - Exact McNemar tests: Rule 4 vs model v1, 36 labels only Rule 4 gets and 0 only v1 gets
+    (p < 1e-10); Rule 4 vs Rule 1, 30 vs 5 (p = 2.2e-5); Rule 3 vs Rule 1, 26 vs 1 (p = 4.2e-7);
+    Rule 4 vs v2, 16 vs 3 (p = 0.0044); Rule 1 vs v1, 39 vs 28 (p = 0.22); Rule 4 vs Rule 3, 7 vs 7.
+  - v1 error analysis: 46 errors (27 wrong, 19 unmatched); in 36 the label is on the sheet's
+    less common side for that beam direction; 0 have text across the true beam; in 2 the true
+    beam is not among the 8 candidates.
+  - Confidence under shift: v1 made 199 matches; above the 0.724 cutoff 135 of 155 are right
+    (87.1%), below it 37 of 44 (84.1%). v2: 156 of 170 above its cutoff (91.8%).
+  - Pooled 95% bootstrap ranges (5 sheets): Rule 1 74.2-91.4, Rule 3 92.5-97.9, Rule 4 90.3-98.8,
+    v1 71.8-84.1, v2 76.8-97.6.
+- Changes from draft 1: explicit research questions RQ1-RQ4 with answers; formal problem statement
+  (metrics, capacitated assignment as an integer program); pseudocode for Rule 4; a headline results
+  figure drawn in pgfplots; precision/recall/F1 tables with grouped columns; new subsections on
+  paired comparisons, error analysis and confidence under shift; a label-placement subsection in
+  related work; discussion reframed around shortcut learning and calibration under shift; threats to
+  validity grouped as construct, internal and external; a data and ethics subsection; nine new
+  references (Imhof, Christensen et al., Lai and Kasturi, Geirhos et al., Ovadia et al., Chow, Gupta
+  et al., McNemar, Dietterich). "Unseen styles" is now "held-out styles" throughout.
+- Still open: the same three `[TODO]` markers, and the `% VERIFY` entries in `references.bib`
+  (Lai and Kasturi's page numbers added to that list).
+
+## 2026-12-16: paper draft 3 (shortened)
+
+- Copied `paper/latex/` to `paper/draft3/`; draft 2 is unchanged. Output: `paper/draft3.pdf` (31 pages, down from 43) and `paper/draft3.md`.
+- Introduction rewritten: concrete hook, gap and research questions as prose (RQ tags kept for the evaluation headings), no results, no subsections. The summary chart moved to the start of Section 5.
+- Related work: Coordo subsection merged into 2.1; LLM and gap-summary subsections removed; shift/shortcut kept as one short subsection. Citation fixes from the reference review (patent, schematics, Weinman, PD-50, Dori and Tombre reworded and kept at the user's request).
+- Removed: scanned-drawing study (4.10, 5.10), summary of findings (5.11), appendices A-D, Algorithm 1, the clue-geometry figure, the strong-baselines paragraph, and the test-set, pilot, LLM-cost and DINOv2 tables (numbers moved into the text). Post-hoc v2 merged into the real-plan results; discussion cut to three subsections with one limitations paragraph.
+- References: 56 to 32. Kept [19] Chow, [20] Christensen, [21] Crouse and [25] Dori and Tombre; SciPy and PyMuPDF moved to footnotes; model versions cited in Table 4 with documentation links.
+- Authors and titles of the 8 previously unverified entries confirmed from arXiv, MDPI, Google Patents, Heriot-Watt and Crossref. Still marked VERIFY: Weinman and Lai page numbers, the OSU link (404), the Loudoun year.
+- Later the same day: line spacing set to 1.75 (`\setstretch{1.458}`), and the scanned-drawing study restored in condensed form as Section 5.9 (dataset, OCR comparison, results table, error analysis), with the scan dataset, Apple Vision and Tesseract references. "Silver standard"/CALBC replaced by "unverified automated answers". Draft 3 is now 29 pages.
+
+## 2026-12-16: presentation deck
+
+- Built a 14-slide, ~9-minute talk as a Slides artifact (https://claude.ai/code/artifact/71145bb8-55c7-412a-96ef-9f089e10f2c3), following the IW talk guide: motivation, goal, related work, approach (question, generator, Rule 4), results (headline chart, leave-one-family-out, real plans, LLMs), conclusions and future work, acknowledgments ("I used Claude to help write code."). Speaker notes on every slide. All numbers are from draft 4. Source files are in the session scratchpad.

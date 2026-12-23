@@ -30,6 +30,7 @@ SHEET_NAMES = {
     "real_new_smith_p17": "New Smith MS p.17",
     "real_osu_medical_p10": "OSU medical p.10",
     "real_woodbridge_hs_p40": "Woodbridge HS p.40",
+    "real_loudoun_es_p8": "Loudoun ES p.8 (Area D excerpt)",
 }
 
 

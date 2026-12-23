@@ -62,6 +62,18 @@ REAL_SHEETS = {
         # The angled wing on the right of Area C.
         "region": [1790, 250, 2340, 1150],
     },
+    "real_loudoun_es_p8": {
+        "pdf": "loudoun_es.pdf",
+        "page": 8,
+        "beam_widths": [0.47],
+        # Beams stop 3-4 pt short of each girder they frame into; a wider gap joins them.
+        "join_gap": 2.0,
+        # Infill beams here are drawn 3.7-17 pt long; at the default limit they would be dropped.
+        "min_beam": 3.0,
+        # A fixed rectangular excerpt of Area D, around grids 16-13 and rows L-J.
+        # Chosen from the sheet layout before running any matcher.
+        "region": [152, 482, 232, 642],
+    },
 }
 MIN_BEAM = 24.0  # points; shorter strokes are symbols, not beams
 JOIN_GAP = 8.0  # collinear beam pieces closer than this are one beam
@@ -137,7 +149,7 @@ def extract(sheet_id: str, spec: dict) -> Sheet:
     raw_beams, thin = _segments(page, spec["beam_widths"])
     beams = []
     for x1, y1, x2, y2 in _join(raw_beams, spec.get("join_gap", JOIN_GAP)):
-        if math.hypot(x2 - x1, y2 - y1) < MIN_BEAM:
+        if math.hypot(x2 - x1, y2 - y1) < spec.get("min_beam", MIN_BEAM):
             continue
         box = (min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2))
         if _near(box, region, MARGIN):

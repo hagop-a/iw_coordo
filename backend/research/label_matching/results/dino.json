@@ -1,19 +1,87 @@
 {
  "training_sheets": 100,
  "training_pictures": 23904,
+ "test_sheets": 29,
+ "real_test_sheets": 5,
  "dino_settings": {
   "C": 10.0,
   "no_match_threshold": 0.02,
   "val_correct": 0.937204591492235
  },
  "DINOv2 (frozen) + logistic layer": {
-  "seen styles": 0.9502332814930016,
-  "unseen styles": 0.7771739130434783,
-  "real sheets": 0.639344262295082
+  "seen styles": {
+   "labels": 643,
+   "correct": 0.9502332814930016,
+   "wrong": 0.03732503888024884,
+   "unmatched": 0.012441679626749611,
+   "missing": 0.0,
+   "false_matches": 0,
+   "matches_returned": 635,
+   "precision": 0.9622047244094488,
+   "recall": 0.9502332814930016,
+   "f1": 0.9561815336463224
+  },
+  "unseen styles": {
+   "labels": 368,
+   "correct": 0.7771739130434783,
+   "wrong": 0.1875,
+   "unmatched": 0.035326086956521736,
+   "missing": 0.0,
+   "false_matches": 0,
+   "matches_returned": 355,
+   "precision": 0.8056338028169014,
+   "recall": 0.7771739130434783,
+   "f1": 0.7911479944674966
+  },
+  "real sheets": {
+   "labels": 218,
+   "correct": 0.591743119266055,
+   "wrong": 0.2981651376146789,
+   "unmatched": 0.11009174311926606,
+   "missing": 0.0,
+   "false_matches": 10,
+   "matches_returned": 204,
+   "precision": 0.6323529411764706,
+   "recall": 0.591743119266055,
+   "f1": 0.6113744075829384
+  }
  },
  "Trained model, same 100 sheets": {
-  "seen styles": 0.9922239502332815,
-  "unseen styles": 0.8586956521739131,
-  "real sheets": 0.819672131147541
+  "seen styles": {
+   "labels": 643,
+   "correct": 0.9922239502332815,
+   "wrong": 0.0,
+   "unmatched": 0.007776049766718507,
+   "missing": 0.0,
+   "false_matches": 0,
+   "matches_returned": 638,
+   "precision": 1.0,
+   "recall": 0.9922239502332815,
+   "f1": 0.9960967993754879
+  },
+  "unseen styles": {
+   "labels": 368,
+   "correct": 0.8586956521739131,
+   "wrong": 0.059782608695652176,
+   "unmatched": 0.08152173913043478,
+   "missing": 0.0,
+   "false_matches": 0,
+   "matches_returned": 338,
+   "precision": 0.9349112426035503,
+   "recall": 0.8586956521739131,
+   "f1": 0.8951841359773373
+  },
+  "real sheets": {
+   "labels": 218,
+   "correct": 0.8119266055045872,
+   "wrong": 0.10091743119266056,
+   "unmatched": 0.0871559633027523,
+   "missing": 0.0,
+   "false_matches": 7,
+   "matches_returned": 206,
+   "precision": 0.8592233009708737,
+   "recall": 0.8119266055045872,
+   "f1": 0.8349056603773586
+  }
  }
 }

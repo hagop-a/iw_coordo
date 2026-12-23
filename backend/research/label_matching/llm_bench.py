@@ -17,6 +17,8 @@ Run from backend/:
 from __future__ import annotations
 
 import argparse
+import contextlib
+import hashlib
 import json
 import math
 import random
@@ -52,8 +54,9 @@ TEST_PRICE = (0.10, 0.50)
 
 
 def providers() -> dict:
-    """The three providers of plan option 1B. Model names and prices for OpenAI and DeepSeek
-    come from the environment (.env), so the exact model is the user's choice and is recorded."""
+    """The providers of plan option 1B, plus Gemini. Model names and prices for OpenAI, DeepSeek
+    and Gemini come from the environment (.env), so the exact model is the user's choice and is
+    recorded."""
     import os
 
     def price(prefix):
@@ -74,6 +77,23 @@ def providers() -> dict:
             "raw": "raw_replies_deepseek.jsonl",
             "key": "DEEPSEEK_API_KEY",
             "base_url": "https://api.deepseek.com",
+        },
+        # DeepSeek hosted by Deploy (OpenAI-compatible). Text input only, like every other model,
+        # although this model also accepts images.
+        "deploy": {
+            "model": os.environ.get("DEPLOY_MODEL", "deepseek-ai/deepseek-v4.1-flash-1214"),
+            "price": price("DEPLOY"),
+            "raw": "raw_replies_deploy.jsonl",
+            "key": "DEPLOY_API_KEY",
+            "base_url": "https://api.deploy.com/api/v1",
+        },
+        # Gemini through Google's OpenAI-compatible endpoint: same prompt, default thinking.
+        "gemini": {
+            "model": os.environ.get("GEMINI_MODEL", ""),
+            "price": price("GEMINI"),
+            "raw": "raw_replies_gemini.jsonl",
+            "key": "GEMINI_API_KEY",
+            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         },
     }
 
@@ -234,25 +254,71 @@ def parse_reply(text: str) -> dict | None:
 # Calls
 
 
+PROMPT_SHA256 = hashlib.sha256(PROMPT.encode()).hexdigest()
+MAX_ATTEMPTS = 6  # per call; waits grow 2, 4, 8, 16, 32 s unless the server says otherwise
+ANTHROPIC_MAX_TOKENS = 64000
+
+
+def with_retries(send, connection_errors: tuple, status_error: type):
+    """Run `send()`, retrying rate limits (429), timeouts, overload and server errors (5xx) with
+    growing waits, honouring a Retry-After header. Returns (result, error_text, attempts)."""
+    error_text = ""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        wait = 2.0**attempt
+        try:
+            return send(), "", attempt
+        except status_error as error:
+            code = getattr(error, "status_code", 0) or 0
+            error_text = f"{type(error).__name__}: {code}"
+            if not (code in (408, 409, 429) or code >= 500):
+                return None, error_text, attempt  # a bad request: retrying will not help
+            message = str(error).lower()
+            if "quota" in message or "credit" in message:
+                # Out of credit or a daily quota: a 429 that waiting minutes will not fix.
+                return None, f"{error_text} (quota or credit exhausted)", attempt
+            header = getattr(getattr(error, "response", None), "headers", {}) or {}
+            with contextlib.suppress(ValueError):
+                wait = max(wait, float(header.get("retry-after", 0)))
+        except connection_errors as error:
+            error_text = f"connection: {type(error).__name__}"
+        if attempt < MAX_ATTEMPTS:
+            time.sleep(min(wait, 120.0))
+    return None, error_text, MAX_ATTEMPTS
+
+
 def call(client, sheet: Sheet, model: str = MODEL, price: tuple = PRICE) -> dict:
     import anthropic
 
     started = time.time()
-    try:
+    settings = {
+        "provider": "anthropic",
+        "model_requested": model,
+        "prompt_sha256": PROMPT_SHA256,
+        "max_tokens": ANTHROPIC_MAX_TOKENS,
+        "sampling": "provider default",
+        "reasoning": "provider default",
+        "tools": None,
+    }
+
+    def send():
         with client.messages.stream(
             model=model,
-            max_tokens=64000,
+            max_tokens=ANTHROPIC_MAX_TOKENS,
             system=PROMPT,
             messages=[{"role": "user", "content": sheet_text(sheet)}],
         ) as stream:
-            message = stream.get_final_message()
-    except anthropic.APIStatusError as error:
+            return stream.get_final_message()
+
+    message, error, attempts = with_retries(
+        send, (anthropic.APIConnectionError,), anthropic.APIStatusError
+    )
+    if message is None:
         return {
-            "error": f"{type(error).__name__}: {error.status_code}",
+            "error": error,
+            "attempts": attempts,
+            "settings": settings,
             "seconds": time.time() - started,
         }
-    except anthropic.APIConnectionError as error:
-        return {"error": f"connection: {error}", "seconds": time.time() - started}
     text = "".join(block.text for block in message.content if block.type == "text")
     usage = message.usage
     cost = (usage.input_tokens * price[0] + usage.output_tokens * price[1]) / 1e6
@@ -263,30 +329,47 @@ def call(client, sheet: Sheet, model: str = MODEL, price: tuple = PRICE) -> dict
         "input_tokens": usage.input_tokens,
         "output_tokens": usage.output_tokens,
         "cost_usd": cost,
+        "attempts": attempts,
+        "settings": settings,
         "seconds": time.time() - started,
     }
 
 
-def call_openai_compatible(client, model: str, price, sheet: Sheet) -> dict:
-    """OpenAI and DeepSeek: chat completions, default reasoning, no tools."""
+def call_openai_compatible(
+    client, model: str, price, sheet: Sheet, provider_name: str = "", base_url: str | None = None
+) -> dict:
+    """OpenAI, DeepSeek, Deploy and Gemini: chat completions, default reasoning, no tools."""
     import openai
 
     started = time.time()
-    try:
-        reply = client.chat.completions.create(
+    settings = {
+        "provider": provider_name,
+        "base_url": base_url,
+        "model_requested": model,
+        "prompt_sha256": PROMPT_SHA256,
+        "max_tokens": "provider default",
+        "sampling": "provider default",
+        "reasoning": "provider default",
+        "tools": None,
+    }
+
+    def send():
+        return client.chat.completions.create(
             model=model,
             messages=[
                 {"role": "system", "content": PROMPT},
                 {"role": "user", "content": sheet_text(sheet)},
             ],
         )
-    except openai.APIStatusError as error:
+
+    reply, error, attempts = with_retries(send, (openai.APIConnectionError,), openai.APIStatusError)
+    if reply is None:
         return {
-            "error": f"{type(error).__name__}: {error.status_code}",
+            "error": error,
+            "attempts": attempts,
+            "settings": settings,
             "seconds": time.time() - started,
         }
-    except openai.APIConnectionError as error:
-        return {"error": f"connection: {error}", "seconds": time.time() - started}
     usage = reply.usage
     cost = (
         (usage.prompt_tokens * price[0] + usage.completion_tokens * price[1]) / 1e6
@@ -301,6 +384,8 @@ def call_openai_compatible(client, model: str, price, sheet: Sheet) -> dict:
         "output_tokens": usage.completion_tokens,
         "cost_usd": cost,
         "cost_known": price is not None,
+        "attempts": attempts,
+        "settings": settings,
         "seconds": time.time() - started,
     }
 
@@ -317,7 +402,9 @@ def main():
     parser.add_argument("--report-only", action="store_true", help="rebuild the report, no calls")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument(
-        "--provider", choices=["anthropic", "openai", "deepseek"], default="anthropic"
+        "--provider",
+        choices=["anthropic", "openai", "deepseek", "deploy", "gemini"],
+        default="anthropic",
     )
     args = parser.parse_args()
     provider = providers()[args.provider]
@@ -363,7 +450,7 @@ def main():
         import anthropic
 
         client = anthropic.Anthropic(
-            api_key=get_settings().anthropic_api_key or None, max_retries=3
+            api_key=get_settings().anthropic_api_key or None, max_retries=0
         )
 
         if args.pilot or not args.final:
@@ -386,10 +473,20 @@ def main():
         key = os.environ.get(provider["key"])
         if not key or not provider["model"]:
             sys.exit(f"Set {provider['key']} and the model name in .env first.")
-        client = openai.OpenAI(api_key=key, base_url=provider.get("base_url"), max_retries=3)
+        # Retries are done by with_retries, so every attempt is counted.
+        client = openai.OpenAI(
+            api_key=key, base_url=provider.get("base_url"), max_retries=0, timeout=600
+        )
 
         def run_call(sheet):
-            return call_openai_compatible(client, provider["model"], provider["price"], sheet)
+            return call_openai_compatible(
+                client,
+                provider["model"],
+                provider["price"],
+                sheet,
+                args.provider,
+                provider.get("base_url"),
+            )
 
     jobs = [(i, run) for i in range(len(items)) for run in range(RUNS)]
     if args.pilot:
@@ -467,20 +564,35 @@ def load_done(raw_name: str) -> dict:
 
 
 def totals(per_sheet: list[dict]) -> dict:
+    """Shares of size labels with a true beam, plus precision, recall and F1 on matches.
+
+    A match is a (label, beam) pair a method returned. Precision: correct matches over all matches
+    returned, including wrong beams and labels that describe no beam but were matched anyway.
+    Recall: correct matches over labels that have a true beam (the same as "correct").
+    A label left out of a reply, or a reply that could not be read, is a miss, never skipped."""
     t = Counter()
     for c in per_sheet:
         t.update(c)
     n = t["correct"] + t["wrong"] + t["unmatched"] + t["missing"]
+    returned = t["correct"] + t["wrong"] + t["false_match"]
+    precision = t["correct"] / returned if returned else 0.0
+    recall = t["correct"] / n if n else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     return {
         "labels": n,
         **{k: t[k] / max(n, 1) for k in ("correct", "wrong", "unmatched", "missing")},
         "false_matches": t["false_match"],
+        "matches_returned": returned,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
     }
 
 
 def llm_runs(items, done):
     """Per-run score lists for one provider. A call never made is None (left out, not blank)."""
     runs, not_run, invalid, costs, seconds, agreement = [], [], 0, [], [], []
+    unknown_beams = left_out = 0
     for run in range(RUNS):
         per_sheet = []
         for s, a in items:
@@ -491,8 +603,13 @@ def llm_runs(items, done):
                 continue
             parsed = parse_reply(row["text"])
             if parsed is None:
+                # Unreadable output is the model's error: every label on the sheet scores as a miss.
                 invalid += 1
                 parsed = {}
+            else:
+                beam_ids = {b.id for b in s.beams}
+                unknown_beams += sum(v is not None and v not in beam_ids for v in parsed.values())
+                left_out += sum(lab.id not in parsed for lab in s.labels)
             per_sheet.append(score(s, a, parsed))
             costs.append(row["cost_usd"])
             seconds.append(row["seconds"])
@@ -512,6 +629,16 @@ def llm_runs(items, done):
         "models": models,
         "not_run": not_run,
         "invalid": invalid,
+        "unknown_beam_ids": unknown_beams,
+        "labels_left_out": left_out,
+        "attempts": sum(row.get("attempts", 1) for row in done.values()),
+        "settings": sorted(
+            {
+                json.dumps(row["settings"], sort_keys=True)
+                for row in done.values()
+                if "settings" in row
+            }
+        ),
         "agreement": sum(agreement) / max(len(agreement), 1),
         "cost_per_sheet": sum(costs) / max(len(costs), 1),
         "cost_known": all(row.get("cost_known", True) for row in done.values()),
@@ -548,6 +675,7 @@ def report(items, ours, summary):
         for r, row in enumerate(per_run):
             table[f"{label} (run {r + 1})"] = row
         info["mean"] = {g: sum(row[g]["correct"] for row in per_run) / RUNS for g in groups}
+        info["mean_f1"] = {g: sum(row[g]["f1"] for row in per_run) / RUNS for g in groups}
         info.pop("runs")
         llms[name] = info
     result = {
@@ -565,12 +693,21 @@ def report(items, ours, summary):
         f"{len(items)} sheets: 24 generated (3 per style family, cropped to about "
         f"{TARGET_SIZE_LABELS} size labels) and {n_real} real. {result['reasoning']}.",
         "",
+        "Each cell: precision / recall / F1 on label-to-beam matches, in percent. Recall equals "
+        "the share of labels matched correctly (the accuracy reported before).",
+        "",
         "| Method | Seen styles | Unseen styles | Real sheets |",
         "| --- | --- | --- | --- |",
     ]
     for name, row in table.items():
         lines.append(
-            f"| {name} | " + " | ".join(f"{100 * row[g]['correct']:.1f}%" for g in groups) + " |"
+            f"| {name} | "
+            + " | ".join(
+                f"{100 * row[g]['precision']:.1f} / {100 * row[g]['recall']:.1f} / "
+                f"{100 * row[g]['f1']:.1f}"
+                for g in groups
+            )
+            + " |"
         )
     for name, info in llms.items():
         cost = (
@@ -582,8 +719,10 @@ def report(items, ours, summary):
             "",
             f"**{name}** ({', '.join(info['models'])}; run dates {', '.join(info['dates'])}): mean "
             + ", ".join(f"{g} {100 * v:.1f}%" for g, v in info["mean"].items())
-            + f". Calls not run: {', '.join(info['not_run']) or 'none'}. Invalid replies: "
-            f"{info['invalid']}. Labels answered the same in all three runs: "
+            + f". Calls not run (failed after retries): {', '.join(info['not_run']) or 'none'}. "
+            f"Unreadable replies (scored as misses): {info['invalid']}; beam ids not on the sheet: "
+            f"{info['unknown_beam_ids']}; labels left out of replies: {info['labels_left_out']}. "
+            f"API attempts: {info['attempts']}. Labels answered the same in all three runs: "
             f"{100 * info['agreement']:.1f}%. {info['seconds_per_sheet']:.0f} s per sheet; {cost}.",
         ]
     lines += ["", f"Trained model: {summary['model_seconds_per_sheet']:.3f} s per sheet."]

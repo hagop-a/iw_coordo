@@ -1,0 +1,1472 @@
+{
+ "answers": "silver (another Claude session); not yet checked by a person",
+ "drawings": 37,
+ "answer_rows_with_beam": 3367,
+ "lost_by_ocr": 698,
+ "methods": {
+  "Rule 1: nearest beam, 20-point limit": {
+   "matching": {
+    "labels": 2669,
+    "sheets": 37,
+    "correct": 0.7197452229299363,
+    "wrong": 0.1191457474709629,
+    "unmatched": 0.16110902959910078,
+    "false_matches": 4,
+    "ci95": [
+     0.6604837204856697,
+     0.7737507508100333
+    ]
+   },
+   "end_to_end": 0.5705375705375706,
+   "by_project": {
+    "A: roof and office floors (#238-255, #341-347)": 0.7342541436464088,
+    "B: #435": 0.627906976744186,
+    "C: tower floors (#436-449)": 0.6924019607843137
+   },
+   "per_drawing": {
+    "238": {
+     "correct": 42,
+     "wrong": 11,
+     "unmatched": 4,
+     "false_match": 0
+    },
+    "239": {
+     "correct": 15,
+     "wrong": 0,
+     "unmatched": 1,
+     "false_match": 0
+    },
+    "240": {
+     "correct": 63,
+     "wrong": 17,
+     "unmatched": 13,
+     "false_match": 0
+    },
+    "241": {
+     "correct": 6,
+     "wrong": 0,
+     "unmatched": 1,
+     "false_match": 0
+    },
+    "242": {
+     "correct": 71,
+     "wrong": 5,
+     "unmatched": 24,
+     "false_match": 0
+    },
+    "243": {
+     "correct": 68,
+     "wrong": 11,
+     "unmatched": 15,
+     "false_match": 0
+    },
+    "244": {
+     "correct": 75,
+     "wrong": 5,
+     "unmatched": 23,
+     "false_match": 0
+    },
+    "245": {
+     "correct": 71,
+     "wrong": 15,
+     "unmatched": 15,
+     "false_match": 0
+    },
+    "246": {
+     "correct": 70,
+     "wrong": 15,
+     "unmatched": 12,
+     "false_match": 0
+    },
+    "247": {
+     "correct": 61,
+     "wrong": 12,
+     "unmatched": 20,
+     "false_match": 0
+    },
+    "248": {
+     "correct": 50,
+     "wrong": 15,
+     "unmatched": 26,
+     "false_match": 0
+    },
+    "249": {
+     "correct": 52,
+     "wrong": 13,
+     "unmatched": 19,
+     "false_match": 0
+    },
+    "250": {
+     "correct": 61,
+     "wrong": 13,
+     "unmatched": 14,
+     "false_match": 0
+    },
+    "251": {
+     "correct": 58,
+     "wrong": 13,
+     "unmatched": 23,
+     "false_match": 0
+    },
+    "252": {
+     "correct": 47,
+     "wrong": 9,
+     "unmatched": 25,
+     "false_match": 0
+    },
+    "253": {
+     "correct": 51,
+     "wrong": 11,
+     "unmatched": 18,
+     "false_match": 0
+    },
+    "254": {
+     "correct": 71,
+     "wrong": 7,
+     "unmatched": 7,
+     "false_match": 0
+    },
+    "255": {
+     "correct": 87,
+     "wrong": 3,
+     "unmatched": 13,
+     "false_match": 0
+    },
+    "341": {
+     "correct": 12,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "342": {
+     "correct": 58,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "343": {
+     "correct": 39,
+     "wrong": 6,
+     "unmatched": 4,
+     "false_match": 0
+    },
+    "344": {
+     "correct": 25,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "345": {
+     "correct": 57,
+     "wrong": 4,
+     "unmatched": 4,
+     "false_match": 0
+    },
+    "346": {
+     "correct": 50,
+     "wrong": 4,
+     "unmatched": 8,
+     "false_match": 0
+    },
+    "347": {
+     "correct": 69,
+     "wrong": 3,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "435": {
+     "correct": 27,
+     "wrong": 3,
+     "unmatched": 13,
+     "false_match": 0
+    },
+    "436": {
+     "correct": 23,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "437": {
+     "correct": 40,
+     "wrong": 62,
+     "unmatched": 42,
+     "false_match": 0
+    },
+    "438": {
+     "correct": 16,
+     "wrong": 0,
+     "unmatched": 1,
+     "false_match": 3
+    },
+    "439": {
+     "correct": 26,
+     "wrong": 9,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "443": {
+     "correct": 68,
+     "wrong": 10,
+     "unmatched": 12,
+     "false_match": 0
+    },
+    "444": {
+     "correct": 69,
+     "wrong": 10,
+     "unmatched": 11,
+     "false_match": 0
+    },
+    "445": {
+     "correct": 68,
+     "wrong": 15,
+     "unmatched": 10,
+     "false_match": 1
+    },
+    "446": {
+     "correct": 63,
+     "wrong": 3,
+     "unmatched": 9,
+     "false_match": 0
+    },
+    "447": {
+     "correct": 68,
+     "wrong": 6,
+     "unmatched": 16,
+     "false_match": 0
+    },
+    "448": {
+     "correct": 70,
+     "wrong": 4,
+     "unmatched": 13,
+     "false_match": 0
+    },
+    "449": {
+     "correct": 54,
+     "wrong": 4,
+     "unmatched": 14,
+     "false_match": 0
+    }
+   }
+  },
+  "Rule 2: nearest beam, no limit": {
+   "matching": {
+    "labels": 2669,
+    "sheets": 37,
+    "correct": 0.7197452229299363,
+    "wrong": 0.1191457474709629,
+    "unmatched": 0.16110902959910078,
+    "false_matches": 5,
+    "ci95": [
+     0.6604837204856697,
+     0.7737507508100333
+    ]
+   },
+   "end_to_end": 0.5705375705375706,
+   "by_project": {
+    "A: roof and office floors (#238-255, #341-347)": 0.7342541436464088,
+    "B: #435": 0.627906976744186,
+    "C: tower floors (#436-449)": 0.6924019607843137
+   },
+   "per_drawing": {
+    "238": {
+     "correct": 42,
+     "wrong": 11,
+     "unmatched": 4,
+     "false_match": 0
+    },
+    "239": {
+     "correct": 15,
+     "wrong": 0,
+     "unmatched": 1,
+     "false_match": 0
+    },
+    "240": {
+     "correct": 63,
+     "wrong": 17,
+     "unmatched": 13,
+     "false_match": 0
+    },
+    "241": {
+     "correct": 6,
+     "wrong": 0,
+     "unmatched": 1,
+     "false_match": 0
+    },
+    "242": {
+     "correct": 71,
+     "wrong": 5,
+     "unmatched": 24,
+     "false_match": 0
+    },
+    "243": {
+     "correct": 68,
+     "wrong": 11,
+     "unmatched": 15,
+     "false_match": 0
+    },
+    "244": {
+     "correct": 75,
+     "wrong": 5,
+     "unmatched": 23,
+     "false_match": 0
+    },
+    "245": {
+     "correct": 71,
+     "wrong": 15,
+     "unmatched": 15,
+     "false_match": 0
+    },
+    "246": {
+     "correct": 70,
+     "wrong": 15,
+     "unmatched": 12,
+     "false_match": 1
+    },
+    "247": {
+     "correct": 61,
+     "wrong": 12,
+     "unmatched": 20,
+     "false_match": 0
+    },
+    "248": {
+     "correct": 50,
+     "wrong": 15,
+     "unmatched": 26,
+     "false_match": 0
+    },
+    "249": {
+     "correct": 52,
+     "wrong": 13,
+     "unmatched": 19,
+     "false_match": 0
+    },
+    "250": {
+     "correct": 61,
+     "wrong": 13,
+     "unmatched": 14,
+     "false_match": 0
+    },
+    "251": {
+     "correct": 58,
+     "wrong": 13,
+     "unmatched": 23,
+     "false_match": 0
+    },
+    "252": {
+     "correct": 47,
+     "wrong": 9,
+     "unmatched": 25,
+     "false_match": 0
+    },
+    "253": {
+     "correct": 51,
+     "wrong": 11,
+     "unmatched": 18,
+     "false_match": 0
+    },
+    "254": {
+     "correct": 71,
+     "wrong": 7,
+     "unmatched": 7,
+     "false_match": 0
+    },
+    "255": {
+     "correct": 87,
+     "wrong": 3,
+     "unmatched": 13,
+     "false_match": 0
+    },
+    "341": {
+     "correct": 12,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "342": {
+     "correct": 58,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "343": {
+     "correct": 39,
+     "wrong": 6,
+     "unmatched": 4,
+     "false_match": 0
+    },
+    "344": {
+     "correct": 25,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "345": {
+     "correct": 57,
+     "wrong": 4,
+     "unmatched": 4,
+     "false_match": 0
+    },
+    "346": {
+     "correct": 50,
+     "wrong": 4,
+     "unmatched": 8,
+     "false_match": 0
+    },
+    "347": {
+     "correct": 69,
+     "wrong": 3,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "435": {
+     "correct": 27,
+     "wrong": 3,
+     "unmatched": 13,
+     "false_match": 0
+    },
+    "436": {
+     "correct": 23,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "437": {
+     "correct": 40,
+     "wrong": 62,
+     "unmatched": 42,
+     "false_match": 0
+    },
+    "438": {
+     "correct": 16,
+     "wrong": 0,
+     "unmatched": 1,
+     "false_match": 3
+    },
+    "439": {
+     "correct": 26,
+     "wrong": 9,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "443": {
+     "correct": 68,
+     "wrong": 10,
+     "unmatched": 12,
+     "false_match": 0
+    },
+    "444": {
+     "correct": 69,
+     "wrong": 10,
+     "unmatched": 11,
+     "false_match": 0
+    },
+    "445": {
+     "correct": 68,
+     "wrong": 15,
+     "unmatched": 10,
+     "false_match": 1
+    },
+    "446": {
+     "correct": 63,
+     "wrong": 3,
+     "unmatched": 9,
+     "false_match": 0
+    },
+    "447": {
+     "correct": 68,
+     "wrong": 6,
+     "unmatched": 16,
+     "false_match": 0
+    },
+    "448": {
+     "correct": 70,
+     "wrong": 4,
+     "unmatched": 13,
+     "false_match": 0
+    },
+    "449": {
+     "correct": 54,
+     "wrong": 4,
+     "unmatched": 14,
+     "false_match": 0
+    }
+   }
+  },
+  "Rule 3: optimal matching": {
+   "matching": {
+    "labels": 2669,
+    "sheets": 37,
+    "correct": 0.7688272761333833,
+    "wrong": 0.23117272386661672,
+    "unmatched": 0.0,
+    "false_matches": 8,
+    "ci95": [
+     0.714476580258258,
+     0.8163931881133465
+    ]
+   },
+   "end_to_end": 0.6094446094446094,
+   "by_project": {
+    "A: roof and office floors (#238-255, #341-347)": 0.7856353591160221,
+    "B: #435": 0.9302325581395349,
+    "C: tower floors (#436-449)": 0.7230392156862745
+   },
+   "per_drawing": {
+    "238": {
+     "correct": 42,
+     "wrong": 15,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "239": {
+     "correct": 15,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "240": {
+     "correct": 66,
+     "wrong": 27,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "241": {
+     "correct": 7,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "242": {
+     "correct": 81,
+     "wrong": 19,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "243": {
+     "correct": 74,
+     "wrong": 20,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "244": {
+     "correct": 84,
+     "wrong": 19,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "245": {
+     "correct": 81,
+     "wrong": 20,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "246": {
+     "correct": 72,
+     "wrong": 25,
+     "unmatched": 0,
+     "false_match": 1
+    },
+    "247": {
+     "correct": 73,
+     "wrong": 20,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "248": {
+     "correct": 59,
+     "wrong": 32,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "249": {
+     "correct": 63,
+     "wrong": 21,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "250": {
+     "correct": 65,
+     "wrong": 23,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "251": {
+     "correct": 66,
+     "wrong": 28,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "252": {
+     "correct": 51,
+     "wrong": 30,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "253": {
+     "correct": 56,
+     "wrong": 24,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "254": {
+     "correct": 74,
+     "wrong": 11,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "255": {
+     "correct": 89,
+     "wrong": 14,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "341": {
+     "correct": 12,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "342": {
+     "correct": 56,
+     "wrong": 2,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "343": {
+     "correct": 41,
+     "wrong": 8,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "344": {
+     "correct": 23,
+     "wrong": 2,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "345": {
+     "correct": 56,
+     "wrong": 9,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "346": {
+     "correct": 48,
+     "wrong": 14,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "347": {
+     "correct": 68,
+     "wrong": 4,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "435": {
+     "correct": 40,
+     "wrong": 3,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "436": {
+     "correct": 22,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "437": {
+     "correct": 50,
+     "wrong": 94,
+     "unmatched": 0,
+     "false_match": 2
+    },
+    "438": {
+     "correct": 16,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 3
+    },
+    "439": {
+     "correct": 25,
+     "wrong": 10,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "443": {
+     "correct": 70,
+     "wrong": 20,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "444": {
+     "correct": 71,
+     "wrong": 19,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "445": {
+     "correct": 73,
+     "wrong": 20,
+     "unmatched": 0,
+     "false_match": 1
+    },
+    "446": {
+     "correct": 63,
+     "wrong": 12,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "447": {
+     "correct": 72,
+     "wrong": 18,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "448": {
+     "correct": 71,
+     "wrong": 16,
+     "unmatched": 0,
+     "false_match": 1
+    },
+    "449": {
+     "correct": 57,
+     "wrong": 15,
+     "unmatched": 0,
+     "false_match": 0
+    }
+   }
+  },
+  "Rule 4: sheet pattern": {
+   "matching": {
+    "labels": 2669,
+    "sheets": 37,
+    "correct": 0.7770700636942676,
+    "wrong": 0.2229299363057325,
+    "unmatched": 0.0,
+    "false_matches": 8,
+    "ci95": [
+     0.7294608310773304,
+     0.8194584716949217
+    ]
+   },
+   "end_to_end": 0.615978615978616,
+   "by_project": {
+    "A: roof and office floors (#238-255, #341-347)": 0.7944751381215469,
+    "B: #435": 0.9767441860465116,
+    "C: tower floors (#436-449)": 0.7279411764705882
+   },
+   "per_drawing": {
+    "238": {
+     "correct": 41,
+     "wrong": 16,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "239": {
+     "correct": 15,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "240": {
+     "correct": 64,
+     "wrong": 29,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "241": {
+     "correct": 7,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "242": {
+     "correct": 82,
+     "wrong": 18,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "243": {
+     "correct": 78,
+     "wrong": 16,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "244": {
+     "correct": 87,
+     "wrong": 16,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "245": {
+     "correct": 78,
+     "wrong": 23,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "246": {
+     "correct": 70,
+     "wrong": 27,
+     "unmatched": 0,
+     "false_match": 1
+    },
+    "247": {
+     "correct": 71,
+     "wrong": 22,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "248": {
+     "correct": 67,
+     "wrong": 24,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "249": {
+     "correct": 64,
+     "wrong": 20,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "250": {
+     "correct": 62,
+     "wrong": 26,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "251": {
+     "correct": 66,
+     "wrong": 28,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "252": {
+     "correct": 64,
+     "wrong": 17,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "253": {
+     "correct": 54,
+     "wrong": 26,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "254": {
+     "correct": 72,
+     "wrong": 13,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "255": {
+     "correct": 91,
+     "wrong": 12,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "341": {
+     "correct": 12,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "342": {
+     "correct": 56,
+     "wrong": 2,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "343": {
+     "correct": 42,
+     "wrong": 7,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "344": {
+     "correct": 22,
+     "wrong": 3,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "345": {
+     "correct": 57,
+     "wrong": 8,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "346": {
+     "correct": 48,
+     "wrong": 14,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "347": {
+     "correct": 68,
+     "wrong": 4,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "435": {
+     "correct": 42,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "436": {
+     "correct": 21,
+     "wrong": 2,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "437": {
+     "correct": 60,
+     "wrong": 84,
+     "unmatched": 0,
+     "false_match": 2
+    },
+    "438": {
+     "correct": 17,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 3
+    },
+    "439": {
+     "correct": 25,
+     "wrong": 10,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "443": {
+     "correct": 68,
+     "wrong": 22,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "444": {
+     "correct": 70,
+     "wrong": 20,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "445": {
+     "correct": 74,
+     "wrong": 19,
+     "unmatched": 0,
+     "false_match": 1
+    },
+    "446": {
+     "correct": 62,
+     "wrong": 13,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "447": {
+     "correct": 73,
+     "wrong": 17,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "448": {
+     "correct": 68,
+     "wrong": 19,
+     "unmatched": 0,
+     "false_match": 1
+    },
+    "449": {
+     "correct": 56,
+     "wrong": 16,
+     "unmatched": 0,
+     "false_match": 0
+    }
+   }
+  },
+  "Trained model v1": {
+   "matching": {
+    "labels": 2669,
+    "sheets": 37,
+    "correct": 0.6710378418883477,
+    "wrong": 0.17834394904458598,
+    "unmatched": 0.15061820906706633,
+    "false_matches": 3,
+    "ci95": [
+     0.623091312125959,
+     0.7175998063972228
+    ]
+   },
+   "end_to_end": 0.531927531927532,
+   "by_project": {
+    "A: roof and office floors (#238-255, #341-347)": 0.6469613259668509,
+    "B: #435": 0.6976744186046512,
+    "C: tower floors (#436-449)": 0.7230392156862745
+   },
+   "per_drawing": {
+    "238": {
+     "correct": 30,
+     "wrong": 15,
+     "unmatched": 12,
+     "false_match": 0
+    },
+    "239": {
+     "correct": 15,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "240": {
+     "correct": 43,
+     "wrong": 20,
+     "unmatched": 30,
+     "false_match": 0
+    },
+    "241": {
+     "correct": 7,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "242": {
+     "correct": 62,
+     "wrong": 22,
+     "unmatched": 16,
+     "false_match": 0
+    },
+    "243": {
+     "correct": 64,
+     "wrong": 14,
+     "unmatched": 16,
+     "false_match": 0
+    },
+    "244": {
+     "correct": 74,
+     "wrong": 10,
+     "unmatched": 19,
+     "false_match": 0
+    },
+    "245": {
+     "correct": 63,
+     "wrong": 20,
+     "unmatched": 18,
+     "false_match": 0
+    },
+    "246": {
+     "correct": 63,
+     "wrong": 22,
+     "unmatched": 12,
+     "false_match": 0
+    },
+    "247": {
+     "correct": 62,
+     "wrong": 19,
+     "unmatched": 12,
+     "false_match": 0
+    },
+    "248": {
+     "correct": 55,
+     "wrong": 22,
+     "unmatched": 14,
+     "false_match": 0
+    },
+    "249": {
+     "correct": 56,
+     "wrong": 13,
+     "unmatched": 15,
+     "false_match": 0
+    },
+    "250": {
+     "correct": 51,
+     "wrong": 19,
+     "unmatched": 18,
+     "false_match": 0
+    },
+    "251": {
+     "correct": 46,
+     "wrong": 29,
+     "unmatched": 19,
+     "false_match": 0
+    },
+    "252": {
+     "correct": 53,
+     "wrong": 12,
+     "unmatched": 16,
+     "false_match": 0
+    },
+    "253": {
+     "correct": 46,
+     "wrong": 20,
+     "unmatched": 14,
+     "false_match": 0
+    },
+    "254": {
+     "correct": 55,
+     "wrong": 14,
+     "unmatched": 16,
+     "false_match": 0
+    },
+    "255": {
+     "correct": 69,
+     "wrong": 13,
+     "unmatched": 21,
+     "false_match": 0
+    },
+    "341": {
+     "correct": 6,
+     "wrong": 0,
+     "unmatched": 6,
+     "false_match": 0
+    },
+    "342": {
+     "correct": 42,
+     "wrong": 1,
+     "unmatched": 15,
+     "false_match": 0
+    },
+    "343": {
+     "correct": 32,
+     "wrong": 9,
+     "unmatched": 8,
+     "false_match": 0
+    },
+    "344": {
+     "correct": 18,
+     "wrong": 2,
+     "unmatched": 5,
+     "false_match": 0
+    },
+    "345": {
+     "correct": 52,
+     "wrong": 7,
+     "unmatched": 6,
+     "false_match": 0
+    },
+    "346": {
+     "correct": 44,
+     "wrong": 9,
+     "unmatched": 9,
+     "false_match": 0
+    },
+    "347": {
+     "correct": 63,
+     "wrong": 5,
+     "unmatched": 4,
+     "false_match": 0
+    },
+    "435": {
+     "correct": 30,
+     "wrong": 2,
+     "unmatched": 11,
+     "false_match": 0
+    },
+    "436": {
+     "correct": 22,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "437": {
+     "correct": 55,
+     "wrong": 77,
+     "unmatched": 12,
+     "false_match": 0
+    },
+    "438": {
+     "correct": 13,
+     "wrong": 0,
+     "unmatched": 4,
+     "false_match": 2
+    },
+    "439": {
+     "correct": 24,
+     "wrong": 9,
+     "unmatched": 2,
+     "false_match": 0
+    },
+    "443": {
+     "correct": 68,
+     "wrong": 8,
+     "unmatched": 14,
+     "false_match": 0
+    },
+    "444": {
+     "correct": 76,
+     "wrong": 8,
+     "unmatched": 6,
+     "false_match": 0
+    },
+    "445": {
+     "correct": 75,
+     "wrong": 9,
+     "unmatched": 9,
+     "false_match": 0
+    },
+    "446": {
+     "correct": 57,
+     "wrong": 11,
+     "unmatched": 7,
+     "false_match": 0
+    },
+    "447": {
+     "correct": 69,
+     "wrong": 12,
+     "unmatched": 9,
+     "false_match": 0
+    },
+    "448": {
+     "correct": 73,
+     "wrong": 9,
+     "unmatched": 5,
+     "false_match": 1
+    },
+    "449": {
+     "correct": 58,
+     "wrong": 12,
+     "unmatched": 2,
+     "false_match": 0
+    }
+   }
+  },
+  "Trained model v2_posthoc": {
+   "matching": {
+    "labels": 2669,
+    "sheets": 37,
+    "correct": 0.7590857999250655,
+    "wrong": 0.14574747096290747,
+    "unmatched": 0.09516672911202698,
+    "false_matches": 2,
+    "ci95": [
+     0.7054783983841121,
+     0.8088748820142931
+    ]
+   },
+   "end_to_end": 0.6017226017226017,
+   "by_project": {
+    "A: roof and office floors (#238-255, #341-347)": 0.7425414364640884,
+    "B: #435": 0.7209302325581395,
+    "C: tower floors (#436-449)": 0.7977941176470589
+   },
+   "per_drawing": {
+    "238": {
+     "correct": 36,
+     "wrong": 12,
+     "unmatched": 9,
+     "false_match": 0
+    },
+    "239": {
+     "correct": 15,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "240": {
+     "correct": 57,
+     "wrong": 19,
+     "unmatched": 17,
+     "false_match": 0
+    },
+    "241": {
+     "correct": 7,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "242": {
+     "correct": 80,
+     "wrong": 11,
+     "unmatched": 9,
+     "false_match": 0
+    },
+    "243": {
+     "correct": 71,
+     "wrong": 6,
+     "unmatched": 17,
+     "false_match": 0
+    },
+    "244": {
+     "correct": 77,
+     "wrong": 7,
+     "unmatched": 19,
+     "false_match": 0
+    },
+    "245": {
+     "correct": 73,
+     "wrong": 17,
+     "unmatched": 11,
+     "false_match": 0
+    },
+    "246": {
+     "correct": 74,
+     "wrong": 15,
+     "unmatched": 8,
+     "false_match": 0
+    },
+    "247": {
+     "correct": 70,
+     "wrong": 14,
+     "unmatched": 9,
+     "false_match": 0
+    },
+    "248": {
+     "correct": 59,
+     "wrong": 18,
+     "unmatched": 14,
+     "false_match": 0
+    },
+    "249": {
+     "correct": 57,
+     "wrong": 10,
+     "unmatched": 17,
+     "false_match": 0
+    },
+    "250": {
+     "correct": 59,
+     "wrong": 14,
+     "unmatched": 15,
+     "false_match": 0
+    },
+    "251": {
+     "correct": 55,
+     "wrong": 22,
+     "unmatched": 17,
+     "false_match": 0
+    },
+    "252": {
+     "correct": 52,
+     "wrong": 7,
+     "unmatched": 22,
+     "false_match": 0
+    },
+    "253": {
+     "correct": 48,
+     "wrong": 18,
+     "unmatched": 14,
+     "false_match": 0
+    },
+    "254": {
+     "correct": 68,
+     "wrong": 7,
+     "unmatched": 10,
+     "false_match": 0
+    },
+    "255": {
+     "correct": 83,
+     "wrong": 8,
+     "unmatched": 12,
+     "false_match": 0
+    },
+    "341": {
+     "correct": 12,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "342": {
+     "correct": 57,
+     "wrong": 1,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "343": {
+     "correct": 39,
+     "wrong": 7,
+     "unmatched": 3,
+     "false_match": 0
+    },
+    "344": {
+     "correct": 25,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "345": {
+     "correct": 56,
+     "wrong": 7,
+     "unmatched": 2,
+     "false_match": 0
+    },
+    "346": {
+     "correct": 47,
+     "wrong": 10,
+     "unmatched": 5,
+     "false_match": 0
+    },
+    "347": {
+     "correct": 67,
+     "wrong": 5,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "435": {
+     "correct": 31,
+     "wrong": 1,
+     "unmatched": 11,
+     "false_match": 0
+    },
+    "436": {
+     "correct": 23,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "437": {
+     "correct": 57,
+     "wrong": 85,
+     "unmatched": 2,
+     "false_match": 0
+    },
+    "438": {
+     "correct": 17,
+     "wrong": 0,
+     "unmatched": 0,
+     "false_match": 2
+    },
+    "439": {
+     "correct": 25,
+     "wrong": 10,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "443": {
+     "correct": 77,
+     "wrong": 8,
+     "unmatched": 5,
+     "false_match": 0
+    },
+    "444": {
+     "correct": 80,
+     "wrong": 9,
+     "unmatched": 1,
+     "false_match": 0
+    },
+    "445": {
+     "correct": 82,
+     "wrong": 9,
+     "unmatched": 2,
+     "false_match": 0
+    },
+    "446": {
+     "correct": 65,
+     "wrong": 9,
+     "unmatched": 1,
+     "false_match": 0
+    },
+    "447": {
+     "correct": 82,
+     "wrong": 8,
+     "unmatched": 0,
+     "false_match": 0
+    },
+    "448": {
+     "correct": 81,
+     "wrong": 5,
+     "unmatched": 1,
+     "false_match": 0
+    },
+    "449": {
+     "correct": 62,
+     "wrong": 9,
+     "unmatched": 1,
+     "false_match": 0
+    }
+   }
+  }
+ }
+}
