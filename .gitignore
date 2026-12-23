@@ -17,3 +17,14 @@ storage_data/
 # Client schedules and drawings must never be committed.
 frontend/src/data/project.json
 frontend/public/local/
+
+# Local notes and paper drafts (kept out of the repository)
+/CLAUDE.md
+/AGENTS.md
+/plan24hr.md
+/overview.txt
+/Coordo_datasets_summary.md
+/zenodo_prep.md
+/sdd4_marking_task.md
+/fall-2026-how-to-write-an-iw-paper.md
+/paper/
